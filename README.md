@@ -33,72 +33,86 @@ getCode.sh             # configuration/automations/scripts/scenes/themes/images 
 
 Lovelace storage 모드로 관리되며, 메인 뷰 하나(`sections`)에 방별 `custom:bubble-card` 팝업과 공용 팝업들이 나열되어 있습니다.
 
-- **방별 팝업** (거실, 주방, 거실화장실, 안방화장실, 현관, 안방, 준호방, 나경방, 옷방, 공부방, 지하방, cafe, 복층화장실): 각각 `room_switch_panel`(조명/팬/에어컨 버튼 패널)과 `room_temp_card`(온습도 + 난방/에어컨/팬 상태 아이콘) decluttering 템플릿을 사용합니다.
+- **방별 팝업** (1층: 거실, 주방, 안방, 준호방, 나경방, 옷방, 거실화장실, 안방화장실, 1층복도, 창고, 실외기실, 세탁실 / 2층: 공부방, 지하방, cafe, 복층화장실, 2층복도): 각각 `room_switch_panel`(스위치 버튼 패널)과 `room_temp_card`(온습도 그래프 + 난방/에어컨/팬/문/재실 아이콘) decluttering 템플릿을 사용합니다. 온습도계가 없는 방(1층복도, 창고, 실외기실, 세탁실, 2층복도)은 `room_temp_card` 없이 스위치 패널만 보입니다.
+- **팝업 아래쪽 카드**(난방, 에어컨, 커튼, 세탁기 등)는 `custom:layout-card` grid로 묶여 있습니다. PC·패드에서는 한 줄에 두 개(5:7 비율), 화면 폭 600px 이하(핸드폰)에서는 한 줄에 하나씩 가로 전체를 씁니다.
+- 온도 글자는 `clamp(30px, 8vw, 44px)`로 핸드폰에서 작아지고, 습도는 온도의 80% 크기입니다. 온도 그래프는 20°C 아래면 파란색, 20~30°C는 초록색으로 채워집니다.
 - **공용 팝업**: `#aircon`(에어컨), `#heater`(난방), `#fan`(팬) — 전체 방의 `mushroom-climate-card`/`mushroom-fan-card`를 한 화면에 모아 보여줍니다. `#flash`(조명) — 방별 조명 스위치를 한 화면에서 켜고 끌 수 있는 팝업입니다.
 - **decluttering_templates**: `light_slider`, `room_switch_panel`, `room_temp_card`, `room_overview_card` 네 가지가 대시보드 상단에 정의되어 있고, 각 카드는 여기에 `variables`만 바꿔 넣어 재사용합니다.
 
 ## 엔티티 네이밍 규칙
 
-가상 스위치(`input_boolean`)와 조명(`light`)은 방 접두어 + 역할로 통일되어 있습니다. 코드를 볼 때 엔티티 이름만 보고 역할을 바로 알 수 있도록 맞춘 컨벤션입니다.
+벽 스위치(Zemismart 등) 채널은 `<area>_switch_<N>_<역할>` 형식으로 통일되어 있습니다. `<area>`는 영역 이름(로마자), `N`은 스위치 번호입니다. 엔티티 이름만 보고 역할을 알 수 있게 맞춘 규칙입니다.
 
-| 역할 | 패턴 | 예시 |
+| 역할 | 접미어 | 예시 |
 |---|---|---|
-| 조명 (개별 조명/보조등 등) | `<room>_jomyeong_N` | `input_boolean.jubang_jomyeong_1` |
-| 실링팬 | `<room>_silringpaen_switch` | `input_boolean.anbang_silringpaen_switch` |
-| 에어컨 | `<room>_eeokeon_switch` | `input_boolean.nagyeongbang_eeokeon_switch` |
-| 환풍기(화장실) | `<room>_hwanpunggi_switch` | `input_boolean.geosilhwajangsil_hwanpunggi_switch` |
+| 조명 채널 | `_jomyeong_K` | `light.geosil_switch_1_jomyeong_1` |
+| 실링팬·환풍기·선풍기 | `_fanswitch` | `light.anbang_switch_11_fanswitch` |
+| 에어컨 | `_eeswitch` | `light.junhobang_switch_10_eeswitch` |
+| 전체(일괄) 채널 | `_allswitch` | `light.geosilhwajangsil_switch_5_allswitch` |
+| 가전 콘센트(제습기 등) | `_outlet` | `light.osbang_switch_7_outlet` |
 
-`jomyeong_N`으로 끝나는 엔티티는 전부 순수 조명이며, 실링팬/에어컨/환풍기는 이름 자체에 역할이 들어가 있어 구분됩니다. 대시보드의 "조명" 통합 팝업(`#flash`)도 이 규칙에 기대어 방별 조명만 걸러서 보여줍니다.
+- `_fanswitch`, `_eeswitch`를 켜고 끄면 방별 "에어컨/실링팬 스위치 연동" 자동화가 실제 `fan.*`, `climate.*`를 따라 켜고 끕니다. 리모컨·스크립트는 기기를 직접 부르지 않고 이 스위치를 토글해서 대시보드 상태와 항상 일치하게 합니다.
+- 공부방(`switch.gongbubang_switch_6_*`)과 현관(`switch.1ceungbogdo_switch_3_*`) 스위치는 `light`가 아니라 `switch` 도메인입니다.
+- 센서는 `<area>_<종류>_sensor_<N>_<값>` 형식입니다. Zigbee2MQTT 센서는 `zb_`를 붙여 구분합니다(예: `binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy`).
 
-## 안방 BILRESA 스크롤 휠 리모컨
+## 버튼 리모컨 (IKEA BILRESA 듀얼 버튼)
 
-안방의 IKEA BILRESA 스크롤 휠(Matter/Thread, 장치명 `wheel_button`)로 안방 조명·실링팬·에어컨을 조작합니다. 자동화 이름은 **"안방 BILRESA 휠 리모컨"**(`automation.anbang_bilresa_hwil_rimokeon`)이고, `mode: queued`(최대 10)로 빠르게 연속 입력해도 순서대로 처리합니다.
+Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호방·주방에 있습니다. 네 자동화 모두 구조가 같습니다. 버튼 1은 켜기, 버튼 2는 끄기이고, 누르는 방식으로 대상을 고릅니다. `mode: queued`(최대 5)입니다.
 
-**장치 구조.** 하단 버튼으로 그룹(LED 1~3)을 바꾸며, 그룹마다 이벤트 엔티티 3개를 씁니다(총 9개). 방향은 속성이 아니라 어느 엔티티에서 이벤트가 왔는지로 구분하고, 휠을 돌린 칸 수는 `totalNumberOfPressesCounted` 속성에 들어옵니다.
-
-| LED(그룹) | 시계방향 | 반시계방향 | 누르기(클릭) | 제어 대상 |
+| 입력 | 거실 | 안방 | 준호방 | 주방 |
 |---|---|---|---|---|
-| 1 | `event.anbang_wheel_button_beoteun_1` | `_2` | `_3` | 안방 조명 |
-| 2 | `_4` | `_5` | `_6` | 실링팬 |
-| 3 | `_7` | `_8` | `_9` | 에어컨 |
+| 클릭 | 메인등 | 메인등 | 메인등 | 메인등 |
+| 더블클릭 | 실링팬 | 실링팬 | 실링팬 | 식탁등 |
+| 길게 누르기 | 에어컨 | 에어컨 | 에어컨 | 에어컨 |
 
-**동작.**
+| 방 | 자동화 | 버튼 이벤트 엔티티 | 연동 스위치 |
+|---|---|---|---|
+| 거실 | `automation.geosil_beoteun_rimokeon` | `event.geosil_button_4_beoteun_1/2` | Switch 1 |
+| 안방 | `automation.anbang_beoteun_rimokeon` | `event.anbang_button_3_beoteun_1/2` | Switch 11 |
+| 준호방 | `automation.junhobang_beoteun_rimokeon` | `event.junhobang_button_5_beoteun_1/2` | Switch 10 |
+| 주방 | `automation.jubang_beoteun_rimokeon` | `event.jubang_button_6_beoteun_1/2` | Switch 2 |
 
-| 그룹 | 시계방향 | 반시계방향 | 클릭 | 길게 누르기 |
+- 실링팬·에어컨은 `_fanswitch`/`_eeswitch`를 켜고 끕니다. 에어컨은 연동 자동화가 냉방(cool)으로 켭니다.
+- 트리거는 모두 `to: null`입니다. 이걸 빼면 기기 이름을 바꿀 때 friendly_name 속성 변경에도 트리거가 걸려 마지막 버튼 동작이 다시 실행됩니다(실제로 이름 변경 중 전등이 꺼지고 실링팬이 켜진 적이 있습니다).
+- 이전 상태나 새 상태가 `unavailable`/`unknown`이면 무시해서, 기기가 오프라인이 됐다 돌아올 때 오동작하지 않습니다.
+
+## 휠 리모컨 (공부방, IKEA BILRESA 스크롤 휠)
+
+공부방의 BILRESA 스크롤 휠(Matter/Thread)로 공부방 조명·실링팬·에어컨을 조작합니다. 자동화는 **"공부방 휠 리모컨"**(`automation.gongbubang_hwil_rimokeon`), `mode: queued`(최대 10)입니다.
+
+하단 버튼으로 그룹(LED 1~3)을 바꾸고, 그룹마다 이벤트 엔티티 3개를 씁니다(`event.gongbubang_wheel_beoteun_1` ~ `_9`). 방향은 어느 엔티티에서 이벤트가 왔는지로 구분하고, 돌린 칸 수는 `totalNumberOfPressesCounted` 속성으로 들어옵니다.
+
+| 그룹(LED) | 시계방향 | 반시계방향 | 클릭 | 길게 누르기 |
 |---|---|---|---|---|
-| 1 조명 | 메인등+간접등 켜기 | 메인등+간접등 끄기 | 메인등 토글 | 간접등 토글 |
-| 2 실링팬 | 속도 올리기(꺼져 있으면 켜기) | 속도 내리기(최저 속도 아래로는 안 내려감) | 켜기/끄기 | — |
-| 3 에어컨 | 설정온도 올리기(최대 30°C) | 설정온도 내리기(최소 16°C) | 켜기/끄기 | — |
+| 1 조명 (`_1`/`_2`/`_3`) | 메인등+보조등 켜기 | 메인등+보조등 끄기 | 메인등 토글 | 보조등 토글 |
+| 2 실링팬 (`_4`/`_5`/`_6`) | 꺼져 있으면 켜기, 켜져 있으면 속도 올리기 | 속도 내리기(20% 아래로는 안 내림) | 팬 켜기/끄기 | — |
+| 3 에어컨 (`_7`/`_8`/`_9`) | 설정온도 올리기(최대 30°C) | 설정온도 내리기(최소 16°C) | 에어컨 켜기/끄기 | — |
 
-- 조명은 `light.anbang_zemiswitch_jomyeong_1`(메인등), `_2`(간접등)입니다. zemiswitch는 켜기/끄기만 되어서 밝기 조절은 없습니다.
-- 팬/에어컨 켜기·끄기는 기기를 직접 부르지 않고 zemiswitch 스위치(`light.anbang_zemiswitch_silringpaen_switch`, `_eeokeon_switch`)를 토글합니다. 그러면 기존 "안방 실링팬/에어컨 스위치 연동" 자동화가 실제 `fan.anbang_silringpaen`, `climate.anbang_eeokeon`을 켜고 꺼서 대시보드 상태와 항상 일치합니다.
-- 팬 속도는 회전 칸 수 × 1단계(6단 기준 약 16.7%)씩, 에어컨 온도는 회전 칸 수 × 1°C씩 바뀝니다. 에어컨이 꺼져 있으면 휠을 돌려도 온도는 바뀌지 않습니다.
-- 더블클릭은 클릭과 구분이 안 되는 경우가 있어서 쓰지 않습니다. 길게 누를 때는 `long_press`에만 반응하고 `long_release`는 무시합니다.
+- 조명은 `switch.gongbubang_switch_6_jomyeong_1`(메인등), `_2`(보조등)입니다.
+- 팬 속도는 칸 수 × 1단계(6단 기준 약 16.7%), 에어컨 온도는 칸 수 × 1°C씩 바뀝니다. 에어컨이 꺼져 있으면 돌려도 온도는 안 바뀝니다.
+- 공부방 실링팬은 RF 리모컨으로 속도를 조절할 예정이라, RF 코드가 준비되면 그룹 2를 다시 연결합니다.
+- **한계:** HA Matter 연동에 `multi_press_ongoing`이 없어서 휠을 다 돌리고 멈춘 뒤에 이벤트가 한 번에 들어옵니다. 더블클릭은 클릭과 구분이 안 될 때가 있어 쓰지 않고, 길게 누르기는 `long_press`에만 반응합니다.
 
-**알려진 한계.**
+## 수면·외출 버튼 (대시보드 맨 위 줄)
 
-- HA Matter 연동에 `multi_press_ongoing`이 없어서 휠을 다 돌려 멈춘 뒤에야 이벤트가 한 번에 들어옵니다. 돌리는 도중에는 반응하지 않고, 방향을 바꾸며 돌리면 깜빡일 수 있습니다.
-- 가끔 휠 엔티티가 응답하지 않으면 배터리를 뺐다 끼우면 복구되는 사례가 보고되어 있습니다.
-- LED는 장치가 스스로 표시하며, HA에서 제어하는 방법은 확인하지 못했습니다(`button.anbang_wheel_button_sigbyeol_1`은 식별용 버튼).
+대시보드 상단 아이콘 줄에 있는 일괄 끄기 버튼입니다. 줄 순서는 `zzz1 · zzz2 · 외출(1+2) · 외출(2) ··· 집 찾기 · 1층 · 2층`입니다. 아이콘 크기는 `clamp()`로 핸드폰에서만 작아지고(약 26px), PC·패드에서는 33px입니다.
 
-## 거실 BILRESA 듀얼 버튼 리모컨
+| 버튼 | 아이콘 | 스크립트 | 끄는 것 |
+|---|---|---|---|
+| zzz1 (1층 취침) | `mdi:sleep` + "1" | `script.night_mode_1f` | 1층 조명 + 현관 스위치(`switch.1ceungbogdo_switch_3_jomyeong_1~3`) |
+| zzz2 (2층 취침) | `mdi:sleep` + "2" | `script.night_mode_2f` | 2층 조명 + 공부방 조명(`switch.gongbubang_switch_6_jomyeong_1/2`) |
+| 외출(1+2) | `mdi:door-closed-lock` + "1+2" | `script.away_mode_all` | 1층 + 2층의 조명·실링팬·환풍기·에어컨 |
+| 외출(2) | `mdi:door-closed-lock` + "2" | `script.away_mode_2f` | 2층(공부방·지하방·cafe·복층화장실·2층복도)의 조명·실링팬·환풍기·에어컨 |
 
-거실의 IKEA BILRESA 듀얼 버튼(Matter/Thread)으로 거실 메인등, 실링팬, 에어컨을 켜고 끕니다. 자동화 이름은 **"거실 BILRESA 듀얼 버튼 리모컨"**(`automation.geosil_bilresa_dyueol_beoteun_rimokeon`)이고, `mode: queued`(최대 5)입니다. 휠이 없고 버튼 2개뿐이라 안방 휠과 달리 켜기/끄기만 합니다(값 변경 없음).
+| | 조명 | `_fanswitch` (팬) | `_eeswitch` (에어컨) | `_outlet` (콘센트) | `_allswitch` | 난방 |
+|---|---|---|---|---|---|---|
+| 수면 | 끔 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 |
+| 외출 | 끔 | 끔 | 끔 | 그대로 | 그대로 | 그대로 |
 
-**장치 구조.** 엔티티 이름이 장치의 라벨을 따라 `PowerOn`/`PowerOff`로 보이지만 실제로는 일반 버튼 2개입니다. 버튼 1이 켜기, 버튼 2가 끄기 역할이고, 각 버튼은 `multi_press_1`(클릭), `multi_press_2`(더블클릭), `long_press`, `long_release` 이벤트를 냅니다.
-
-| 입력 | 버튼 1 `event.bilresa_dual_button_dancu_1` (켜기) | 버튼 2 `event.bilresa_dual_button_dancu_2` (끄기) |
-|---|---|---|
-| 클릭 | 메인등 켜기 | 메인등 끄기 |
-| 더블클릭 | 실링팬 켜기 | 실링팬 끄기 |
-| 길게 누르기 | 에어컨 켜기 | 에어컨 끄기 |
-
-- **메인등:** `light.geosil_zemiswitch_jomyeong_3`
-- **실링팬:** 팬을 직접 부르지 않고 zemiswitch 스위치(`light.geosil_silringpaen_switch`)를 켜고 끕니다. 그러면 기존 "거실 실링팬 스위치 연동" 자동화가 실제 `fan.geosil_silringpaen`을 켜고 꺼서 대시보드 상태와 일치합니다.
-- **에어컨:** 실링팬과 같은 방식으로 스위치(`light.geosil_eeokeon_switch`)를 켜고 끕니다. "거실 에어컨 스위치 연동" 자동화가 `climate.geosil_eeokeon`을 냉방(cool)으로 켜고, 끄면 off로 바꿉니다.
-- **전체등 없음:** 입력이 6가지뿐이라 메인등 외의 조명(우물등, 복도등, 베란다등)을 한 번에 켜고 끄는 입력은 없습니다. 대시보드의 조명 팝업을 씁니다. (이전에는 더블클릭이 전체등이었고, 실링팬/에어컨 입력과 바뀌었습니다.)
-- 트리거 조건에서 `unavailable`로 바뀐 신호는 무시하도록 해서, 장치가 오프라인이 됐다 돌아올 때 오동작하지 않습니다.
-- 예전에 이 버튼에 연결되어 있던 "Bilresa PowerOn/PowerOff clicks", "Smart Plug On/Off" 자동화는 삭제했습니다. (`switch.grillplats_plug` 제어도 함께 없어졌습니다.)
+- 대상은 `floor_entities('1ceung' / '2ceung')`로 층별 `light.*`를 모은 뒤 접미어로 걸러냅니다. 방이나 스위치가 늘어나도 층과 영역만 맞게 지정하면 자동으로 포함됩니다.
+- **`_allswitch`는 수면·외출 모두에서 끄지 않습니다.** 스위치 전체 채널(환풍기 포함)을 묶거나 현관 "외출복귀"처럼 특수 기능이 걸린 채널이라, 끄면 의도하지 않은 동작이 생깁니다.
+- **난방은 건드리지 않습니다.** 우리엘 URC02 온도조절기의 "외출" 모드는 SmartThings/HA로 전달되지 않습니다. 그래서 HA에서는 외출 중인 방이 `heat` + 예전 설정온도로 보이고, HA에서 제어하면 외출이 풀려 그 온도로 난방될 수 있습니다. 외출 설정은 우리엘 앱에서 합니다.
+- 전체 외출(`away_mode_all`)은 1층을 끈 뒤 `script.away_mode_2f`를 불러 2층을 끕니다.
 
 ## 알아두어야 할 함정
 

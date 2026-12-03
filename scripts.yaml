@@ -52,3 +52,130 @@ control_room_lights:
     target:
       entity_id: '{{ target_entities }}'
   mode: parallel
+night_mode_1f:
+  alias: 1층 취침
+  description: 1층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch 채널은
+    제외)
+  icon: mdi:sleep
+  mode: single
+  sequence:
+  - alias: 1층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
+    action: light.turn_off
+    target:
+      entity_id: '{{ floor_entities(''1ceung'') | select(''match'', ''light\.'') |
+        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch)$'') | list }}'
+  - alias: 1층복도 현관 스위치(스위치 도메인) 조명 끄기
+    action: switch.turn_off
+    target:
+      entity_id:
+      - switch.1ceungbogdo_switch_3_jomyeong_1
+      - switch.1ceungbogdo_switch_3_jomyeong_2
+      - switch.1ceungbogdo_switch_3_jomyeong_3
+night_mode_2f:
+  alias: 2층 취침
+  description: 2층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch 채널은
+    제외)
+  icon: mdi:sleep
+  mode: single
+  sequence:
+  - alias: 2층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
+    action: light.turn_off
+    target:
+      entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
+        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch)$'') | list }}'
+  - alias: 공부방 스위치(스위치 도메인) 조명 끄기
+    action: switch.turn_off
+    target:
+      entity_id:
+      - switch.gongbubang_switch_6_jomyeong_1
+      - switch.gongbubang_switch_6_jomyeong_2
+robot_cheongso_seontaeg_bang:
+  alias: 로봇청소기 선택한 방 청소
+  description: '청소기 팝업 구역 탭에서 켜 둔 방(input_boolean.ceongso_*)만 로보락 segment 청소. ''전체''가
+    켜져 있으면 전체 청소. 아무것도 선택 안 했으면 아무 동작 안 함. 보낸 뒤 선택 해제. 방 번호: 1 안방, 3 거실, 4 주방, 8 복도,
+    9 옷방, 11 나경방 (준호방 미매핑).'
+  icon: mdi:robot-vacuum
+  mode: single
+  variables:
+    room_map:
+      input_boolean.ceongso_geosil: 3
+      input_boolean.ceongso_jubang: 4
+      input_boolean.ceongso_bogdo: 8
+      input_boolean.ceongso_anbang: 1
+      input_boolean.ceongso_nagyeongbang: 11
+      input_boolean.ceongso_osbang: 9
+    segments: '{% set ns = namespace(s=[]) %}{% for e, i in room_map.items() if is_state(e,
+      ''on'') %}{% set ns.s = ns.s + [i] %}{% endfor %}{{ ns.s }}'
+  sequence:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.ceongso_jeonce
+        state: 'on'
+      sequence:
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.jubang_s9_maxv_ultra
+    - conditions:
+      - condition: template
+        value_template: '{{ segments | length > 0 }}'
+      sequence:
+      - action: vacuum.send_command
+        target:
+          entity_id: vacuum.jubang_s9_maxv_ultra
+        data:
+          command: app_segment_clean
+          params: '{{ segments }}'
+    default:
+    - stop: 선택한 방이 없음
+  - action: input_boolean.turn_off
+    target:
+      entity_id:
+      - input_boolean.ceongso_jeonce
+      - input_boolean.ceongso_geosil
+      - input_boolean.ceongso_jubang
+      - input_boolean.ceongso_bogdo
+      - input_boolean.ceongso_anbang
+      - input_boolean.ceongso_nagyeongbang
+      - input_boolean.ceongso_osbang
+away_mode_2f:
+  alias: 2층 외출
+  description: 2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지
+    않음)
+  icon: mdi:door-closed-lock
+  mode: single
+  sequence:
+  - alias: 2층 light 끄기 (outlet/allswitch 제외)
+    action: light.turn_off
+    target:
+      entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
+        reject(''search'', ''_(outlet|allswitch)$'') | list }}'
+  - alias: 공부방 스위치(스위치 도메인) 끄기
+    action: switch.turn_off
+    target:
+      entity_id:
+      - switch.gongbubang_switch_6_jomyeong_1
+      - switch.gongbubang_switch_6_jomyeong_2
+      - switch.gongbubang_switch_6_fanswitch
+      - switch.gongbubang_switch_6_eeswitch
+away_mode_all:
+  alias: 전체 외출
+  description: 1층+2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지
+    않음)
+  icon: mdi:door-closed-lock
+  mode: single
+  sequence:
+  - alias: 1층 light 끄기 (outlet/allswitch 제외)
+    action: light.turn_off
+    target:
+      entity_id: '{{ floor_entities(''1ceung'') | select(''match'', ''light\.'') |
+        reject(''search'', ''_(outlet|allswitch)$'') | list }}'
+  - alias: 1층복도 현관 스위치(스위치 도메인) 조명 끄기
+    action: switch.turn_off
+    target:
+      entity_id:
+      - switch.1ceungbogdo_switch_3_jomyeong_1
+      - switch.1ceungbogdo_switch_3_jomyeong_2
+      - switch.1ceungbogdo_switch_3_jomyeong_3
+  - alias: 2층 외출
+    action: script.away_mode_2f

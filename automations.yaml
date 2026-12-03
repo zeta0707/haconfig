@@ -1,160 +1,30 @@
 - id: '1780190128685'
   alias: 누수 감지 알림
-  description: ''
-  triggers:
-  - entity_id: binary_sensor.cafe_water_leak
-    id: cafe
-    to: 'on'
-    trigger: state
-  - entity_id: binary_sensor.gongbubang_waterleak_sensor
-    id: gongbubang
-    to: 'on'
-    trigger: state
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: cafe
-      sequence:
-      - action: notify.mobile_app_galaxypad
-        data:
-          message: "cafe에서 누수가 감지됐습니다! \U0001F4A7"
-          title: ⚠️ 누수 경고!
-          data:
-            ttl: 0
-            priority: high
-            importance: high
-            channel: alarm_stream
-        continue_on_error: true
-    - conditions:
-      - condition: trigger
-        id: gongbubang
-      sequence:
-      - action: notify.mobile_app_galaxypad
-        data:
-          message: "공부방에서 누수가 감지됐습니다! \U0001F4A7"
-          title: ⚠️ 누수 경고!
-          data:
-            ttl: 0
-            priority: high
-            importance: high
-            channel: alarm_stream
-        continue_on_error: true
-  mode: parallel
-- id: '1781318745154'
-  alias: Zemi1_grillplats
+  description: 누수 센서(주방·공부방·cafe KLIPPBOK, cafe Z2M)가 물을 감지하면 내 폰(sm_s942n)으로 알람 채널
+    경고를 보낸다. 메시지의 장소는 센서의 영역 이름.
   triggers:
   - trigger: state
     entity_id:
-    - light.zemismart_wifi_smart_switch_jomyeong_1
+    - binary_sensor.jubang_waterleak_sensor_2_mul_saeneun_gos
+    - binary_sensor.gongbubang_waterleak_sensor_3_mul_saeneun_gos
+    - binary_sensor.cafe_waterleak_sensor_5_mul_saeneun_gos
+    - binary_sensor.cafe_zb_waterleak_sensor
+    to: 'on'
   conditions: []
   actions:
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: light.zemismart_wifi_smart_switch_jomyeong_1
-        state: 'on'
-      sequence:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.grillplats_plug
-    - conditions:
-      - condition: state
-        entity_id: light.zemismart_wifi_smart_switch_jomyeong_1
-        state: 'off'
-      sequence:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.grillplats_plug
-  mode: single
-- id: '1781319765077'
-  alias: Zemi2_grillplats
-  triggers:
-  - trigger: state
-    entity_id:
-    - light.zemismart_wifi_smart_switch_jomyeong_2
-  conditions: []
-  actions:
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: light.zemismart_wifi_smart_switch_jomyeong_2
-        state: 'on'
-      sequence:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.grillplats_plug
-    - conditions:
-      - condition: state
-        entity_id: light.zemismart_wifi_smart_switch_jomyeong_2
-        state: 'off'
-      sequence:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.grillplats_plug
-  mode: single
-- id: '1787300001'
-  alias: 가상 청소기 - 청소 중 배터리 소모
-  description: ''
-  triggers:
-  - trigger: time_pattern
-    seconds: /10
-  conditions:
-  - condition: state
-    entity_id: input_select.virtual_vacuum_state
-    state: cleaning
-  actions:
-  - action: input_number.set_value
-    target:
-      entity_id: input_number.virtual_vacuum_battery
+  - action: notify.mobile_app_sm_s942n
     data:
-      value: '{{ [states(''input_number.virtual_vacuum_battery'')|int(0) - 1, 0] |
-        max }}'
-  - if:
-    - condition: numeric_state
-      entity_id: input_number.virtual_vacuum_battery
-      below: 15
-    then:
-    - action: input_select.select_option
-      target:
-        entity_id: input_select.virtual_vacuum_state
+      title: ⚠️ 누수 경고!
+      message: "{{ place }}에서 누수가 감지됐습니다! \U0001F4A7"
       data:
-        option: returning
-  mode: single
-- id: '1787300002'
-  alias: 가상 청소기 - 복귀 후 도킹 완료
-  description: ''
-  triggers:
-  - trigger: state
-    entity_id: input_select.virtual_vacuum_state
-    to: returning
-  conditions: []
-  actions:
-  - delay: 00:00:15
-  - action: input_select.select_option
-    target:
-      entity_id: input_select.virtual_vacuum_state
-    data:
-      option: docked
-  mode: single
-- id: '1787300003'
-  alias: 가상 청소기 - 도킹 중 충전
-  description: ''
-  triggers:
-  - trigger: time_pattern
-    seconds: /10
-  conditions:
-  - condition: state
-    entity_id: input_select.virtual_vacuum_state
-    state: docked
-  actions:
-  - action: input_number.set_value
-    target:
-      entity_id: input_number.virtual_vacuum_battery
-    data:
-      value: '{{ [states(''input_number.virtual_vacuum_battery'')|int(0) + 2, 100]
-        | min }}'
-  mode: single
+        ttl: 0
+        priority: high
+        importance: high
+        channel: alarm_stream
+    continue_on_error: true
+  mode: parallel
+  variables:
+    place: '{{ area_name(trigger.entity_id) or trigger.to_state.name }}'
 - id: '1787919015610'
   alias: 거실 실링팬 스위치 연동
   triggers:
@@ -181,15 +51,24 @@
   mode: single
 - id: '1787919233903'
   alias: 거실 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.geosil_switch_1_eeswitch) 켜면 거실 시스템에어컨 냉방, 끄면 에어컨
+    끔.
   triggers:
-  - entity_id: light.geosil_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.geosil_switch_1_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.geosil_switch_1_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: light.geosil_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
         target:
@@ -197,16 +76,13 @@
         data:
           hvac_mode: cool
     - conditions:
-      - condition: state
-        entity_id: light.geosil_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
+      - action: climate.turn_off
         target:
           entity_id: climate.geosil_eeokeon
-        data:
-          hvac_mode: 'off'
-  mode: single
+  mode: queued
 - id: '1789381557247'
   alias: 안방화장실 환풍기 스위치 연동
   description: 안방화장실 환풍기 가상 스위치 연동
@@ -234,228 +110,242 @@
   mode: single
 - id: '1790767106711'
   alias: 주방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.jubang_switch_2_eeswitch) 켜면 주방 시스템에어컨 냉방, 끄면 에어컨
+    끔.
   triggers:
-  - entity_id: input_boolean.jubang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.jubang_switch_2_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.jubang_switch_2_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.jubang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.jubang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.jubang_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.jubang_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
           entity_id: climate.jubang_eeokeon
-  mode: single
+  mode: queued
 - id: '1790767108249'
   alias: 안방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.anbang_switch_11_eeswitch) 켜면 안방 시스템에어컨 냉방, 끄면 에어컨
+    끔.
   triggers:
-  - entity_id: light.anbang_zemiswitch_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.anbang_switch_11_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.anbang_switch_11_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: light.anbang_zemiswitch_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.anbang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.anbang_eeokeon
     - conditions:
-      - condition: state
-        entity_id: light.anbang_zemiswitch_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
           entity_id: climate.anbang_eeokeon
-  mode: single
+  mode: queued
 - id: '1790767109977'
   alias: 준호방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.junhobang_switch_10_eeswitch) 켜면 준호방 시스템에어컨 냉방, 끄면
+    에어컨 끔.
   triggers:
-  - entity_id: input_boolean.junhobang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.junhobang_switch_10_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.junhobang_switch_10_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.junhobang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.junhobang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.junhobang_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.junhobang_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
           entity_id: climate.junhobang_eeokeon
-  mode: single
+  mode: queued
 - id: '1790767111519'
   alias: 나경방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.nagyeongbang_switch_14_eeswitch) 켜면 나경방 시스템에어컨 냉방,
+    끄면 에어컨 끔.
   triggers:
-  - entity_id: input_boolean.nagyeongbang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.nagyeongbang_switch_14_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.nagyeongbang_switch_14_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.nagyeongbang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.nagyeongbang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.nagyeongbang_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.nagyeongbang_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
           entity_id: climate.nagyeongbang_eeokeon
-  mode: single
+  mode: queued
 - id: '1790767113165'
   alias: 옷방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.osbang_switch_7_eeswitch) 켜면 옷방 시스템에어컨 냉방, 끄면 에어컨
+    끔.
   triggers:
-  - entity_id: input_boolean.osbang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.osbang_switch_7_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.osbang_switch_7_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.osbang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.osbang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.deureseurum_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.osbang_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
-          entity_id: climate.deureseurum_eeokeon
-  mode: single
+          entity_id: climate.osbang_eeokeon
+  mode: queued
 - id: '1790767114994'
   alias: 공부방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(switch.gongbubang_switch_6_eeswitch) 켜면 공부방 시스템에어컨 냉방,
+    끄면 에어컨 끔.
   triggers:
-  - entity_id: input_boolean.gongbubang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: switch.gongbubang_switch_6_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: switch.gongbubang_switch_6_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.gongbubang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.gongbubang_eeokeon
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.gongbubang_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.gongbubang_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
           entity_id: climate.gongbubang_eeokeon
-  mode: single
+  mode: queued
 - id: '1790767116849'
   alias: 지하방 에어컨 스위치 연동
+  description: 벽스위치 에어컨 버튼(light.jihabang_switch_16_eeswitch) 켜면 지하방 시스템에어컨 냉방, 끄면
+    에어컨 끔.
   triggers:
-  - entity_id: input_boolean.jihabang_eeokeon_switch
-    trigger: state
+  - trigger: state
+    entity_id: light.jihabang_switch_16_eeswitch
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.jihabang_switch_16_eeswitch
+    from: 'on'
+    to: 'off'
+    id: 'off'
   actions:
   - choose:
     - conditions:
-      - condition: state
-        entity_id: input_boolean.jihabang_eeokeon_switch
-        state: 'on'
+      - condition: trigger
+        id: 'on'
       sequence:
       - action: climate.set_hvac_mode
-        data:
-          hvac_mode: cool
         target:
           entity_id: climate.jihabang_eeokeon
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.jihabang_eeokeon_switch
-        state: 'off'
-      sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
-        target:
-          entity_id: climate.jihabang_eeokeon
-  mode: single
-- id: '1790767118379'
-  alias: cafe 에어컨 스위치 연동
-  triggers:
-  - entity_id: input_boolean.cafe_eeokeon_switch
-    trigger: state
-  actions:
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.cafe_eeokeon_switch
-        state: 'on'
-      sequence:
-      - action: climate.set_hvac_mode
         data:
           hvac_mode: cool
-        target:
-          entity_id: climate.cafe_eeokeon
     - conditions:
-      - condition: state
-        entity_id: input_boolean.cafe_eeokeon_switch
-        state: 'off'
+      - condition: trigger
+        id: 'off'
       sequence:
-      - action: climate.set_hvac_mode
-        data:
-          hvac_mode: 'off'
+      - action: climate.turn_off
         target:
-          entity_id: climate.cafe_eeokeon
-  mode: single
+          entity_id: climate.jihabang_eeokeon
+  mode: queued
 - id: '1790767120019'
   alias: 안방 실링팬 스위치 연동
   triggers:
@@ -528,30 +418,6 @@
         target:
           entity_id: fan.gongbubang_silringpaen
   mode: single
-- id: '1790767124834'
-  alias: cafe 선풍기 스위치 연동
-  triggers:
-  - entity_id: input_boolean.cafe_silringpaen_switch
-    trigger: state
-  actions:
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.cafe_silringpaen_switch
-        state: 'on'
-      sequence:
-      - action: fan.turn_on
-        target:
-          entity_id: fan.cafe_silringpaen
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.cafe_silringpaen_switch
-        state: 'off'
-      sequence:
-      - action: fan.turn_off
-        target:
-          entity_id: fan.cafe_silringpaen
-  mode: single
 - id: '1791372944246'
   alias: 준호방 실링팬 스위치 연동
   triggers:
@@ -577,37 +443,46 @@
           entity_id: fan.junhobang_silringpaen
   mode: single
 - id: '1791636064135'
-  alias: 안방 BILRESA 휠 리모컨
-  description: 그룹1=조명(클릭 메인등 토글, 길게 간접등 토글, 회전 전체 켜기/끄기), 그룹2=실링팬(회전 속도, 클릭 켜기/끄기),
-    그룹3=에어컨(회전 온도, 클릭 켜기/끄기)
+  alias: 공부방 휠 리모컨
+  description: 공부방 Switch 6 연동. 그룹1=조명(클릭 메인등 토글, 길게 보조등 토글, 회전 전체 켜기/끄기), 그룹2=실링팬(팬
+    전원 꺼져 있으면 회전 시 전원 켜기, 켜져 있으면 회전으로 속도, 클릭 팬 전원 토글), 그룹3=에어컨(회전 온도, 클릭 에어컨 전원 토글)
   triggers:
-  - entity_id: event.anbang_wheel_button_beoteun_1
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_1
     id: g1_cw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_2
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_2
     id: g1_ccw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_3
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_3
     id: g1_press
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_4
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_4
     id: g2_cw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_5
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_5
     id: g2_ccw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_6
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_6
     id: g2_press
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_7
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_7
     id: g3_cw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_8
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_8
     id: g3_ccw
-    trigger: state
-  - entity_id: event.anbang_wheel_button_beoteun_9
+    to:
+  - trigger: state
+    entity_id: event.gongbubang_wheel_beoteun_9
     id: g3_press
-    trigger: state
+    to:
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state is not none and trigger.to_state.state not
@@ -619,20 +494,20 @@
       - condition: trigger
         id: g1_cw
       sequence:
-      - action: light.turn_on
+      - action: switch.turn_on
         target:
           entity_id:
-          - light.anbang_zemiswitch_jomyeong_1
-          - light.anbang_zemiswitch_jomyeong_2
+          - switch.gongbubang_switch_6_jomyeong_1
+          - switch.gongbubang_switch_6_jomyeong_2
     - conditions:
       - condition: trigger
         id: g1_ccw
       sequence:
-      - action: light.turn_off
+      - action: switch.turn_off
         target:
           entity_id:
-          - light.anbang_zemiswitch_jomyeong_1
-          - light.anbang_zemiswitch_jomyeong_2
+          - switch.gongbubang_switch_6_jomyeong_1
+          - switch.gongbubang_switch_6_jomyeong_2
     - conditions:
       - condition: trigger
         id: g1_press
@@ -642,51 +517,52 @@
           - condition: template
             value_template: '{{ ev == ''multi_press_1'' }}'
           sequence:
-          - action: light.toggle
+          - action: switch.toggle
             target:
-              entity_id: light.anbang_zemiswitch_jomyeong_1
+              entity_id: switch.gongbubang_switch_6_jomyeong_1
         - conditions:
           - condition: template
             value_template: '{{ ev == ''long_press'' }}'
           sequence:
-          - action: light.toggle
+          - action: switch.toggle
             target:
-              entity_id: light.anbang_zemiswitch_jomyeong_2
+              entity_id: switch.gongbubang_switch_6_jomyeong_2
     - conditions:
       - condition: trigger
         id: g2_cw
       sequence:
-      - else:
+      - if:
+        - condition: state
+          entity_id: switch.gongbubang_switch_6_fanswitch
+          state: 'off'
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.gongbubang_switch_6_fanswitch
+        else:
         - action: fan.increase_speed
           data:
             percentage_step: '{{ (n * 100 / 6) | round(0) }}'
           target:
-            entity_id: fan.anbang_silringpaen
-        if:
-        - condition: state
-          entity_id: fan.anbang_silringpaen
-          state: 'off'
-        then:
-        - action: light.turn_on
-          target:
-            entity_id: light.anbang_zemiswitch_silringpaen_switch
+            entity_id: fan.gongbubang_silringpaen
     - conditions:
       - condition: trigger
         id: g2_ccw
       sequence:
       - if:
         - condition: state
-          entity_id: fan.anbang_silringpaen
+          entity_id: switch.gongbubang_switch_6_fanswitch
           state: 'on'
-        - condition: template
-          value_template: '{{ (state_attr(''fan.anbang_silringpaen'',''percentage'')
-            | int(0)) > 20 }}'
+        - condition: numeric_state
+          entity_id: fan.gongbubang_silringpaen
+          attribute: percentage
+          above: 20
         then:
         - action: fan.decrease_speed
           data:
             percentage_step: '{{ (n * 100 / 6) | round(0) }}'
           target:
-            entity_id: fan.anbang_silringpaen
+            entity_id: fan.gongbubang_silringpaen
     - conditions:
       - condition: trigger
         id: g2_press
@@ -695,37 +571,43 @@
         - condition: template
           value_template: '{{ ev == ''multi_press_1'' }}'
         then:
-        - action: light.toggle
+        - action: switch.toggle
           target:
-            entity_id: light.anbang_zemiswitch_silringpaen_switch
+            entity_id: switch.gongbubang_switch_6_fanswitch
     - conditions:
       - condition: trigger
         id: g3_cw
       sequence:
       - if:
-        - condition: template
-          value_template: '{{ not is_state(''climate.anbang_eeokeon'',''off'') }}'
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: climate.gongbubang_eeokeon
+            state: 'off'
         then:
         - action: climate.set_temperature
           data:
-            temperature: '{{ [ (state_attr(''climate.anbang_eeokeon'',''temperature'')
+            temperature: '{{ [ (state_attr(''climate.gongbubang_eeokeon'',''temperature'')
               | float(24)) + n, 30 ] | min }}'
           target:
-            entity_id: climate.anbang_eeokeon
+            entity_id: climate.gongbubang_eeokeon
     - conditions:
       - condition: trigger
         id: g3_ccw
       sequence:
       - if:
-        - condition: template
-          value_template: '{{ not is_state(''climate.anbang_eeokeon'',''off'') }}'
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: climate.gongbubang_eeokeon
+            state: 'off'
         then:
         - action: climate.set_temperature
           data:
-            temperature: '{{ [ (state_attr(''climate.anbang_eeokeon'',''temperature'')
+            temperature: '{{ [ (state_attr(''climate.gongbubang_eeokeon'',''temperature'')
               | float(24)) - n, 16 ] | max }}'
           target:
-            entity_id: climate.anbang_eeokeon
+            entity_id: climate.gongbubang_eeokeon
     - conditions:
       - condition: trigger
         id: g3_press
@@ -734,25 +616,27 @@
         - condition: template
           value_template: '{{ ev == ''multi_press_1'' }}'
         then:
-        - action: light.toggle
+        - action: switch.toggle
           target:
-            entity_id: light.anbang_zemiswitch_eeokeon_switch
-  max: 10
+            entity_id: switch.gongbubang_switch_6_eeswitch
   mode: queued
+  max: 10
   variables:
     ev: '{{ trigger.to_state.attributes.event_type | default('''') }}'
     n: '{{ [ (trigger.to_state.attributes.totalNumberOfPressesCounted | default(1)
       | int(1)), 1 ] | max }}'
 - id: '1791637925589'
-  alias: 거실 BILRESA 듀얼 버튼 리모컨
-  description: 버튼1(PowerOn)=켜기, 버튼2(PowerOff)=끄기. 클릭=메인등, 더블클릭=실링팬, 길게 누르기=에어컨
+  alias: 거실 버튼 리모컨
+  description: 거실 Switch 1 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=실링팬 전원, 길게 누르기=에어컨 전원
   triggers:
-  - entity_id: event.bilresa_dual_button_dancu_1
+  - trigger: state
+    entity_id: event.geosil_button_4_beoteun_1
     id: 'on'
-    trigger: state
-  - entity_id: event.bilresa_dual_button_dancu_2
+    to:
+  - trigger: state
+    entity_id: event.geosil_button_4_beoteun_2
     id: 'off'
-    trigger: state
+    to:
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state is not none and trigger.to_state.state not
@@ -766,23 +650,454 @@
       sequence:
       - action: light.{{ svc }}
         target:
-          entity_id: light.geosil_zemiswitch_jomyeong_3
+          entity_id: light.geosil_switch_1_jomyeong_1
     - conditions:
       - condition: template
         value_template: '{{ ev == ''multi_press_2'' }}'
       sequence:
       - action: light.{{ svc }}
         target:
-          entity_id: light.geosil_silringpaen_switch
+          entity_id: light.geosil_switch_1_fanswitch
     - conditions:
       - condition: template
         value_template: '{{ ev == ''long_press'' }}'
       sequence:
       - action: light.{{ svc }}
         target:
-          entity_id: light.geosil_eeokeon_switch
-  max: 5
+          entity_id: light.geosil_switch_1_eeswitch
   mode: queued
+  max: 5
   variables:
     ev: '{{ trigger.to_state.attributes.event_type | default('''') }}'
     svc: '{{ ''turn_on'' if trigger.id == ''on'' else ''turn_off'' }}'
+- id: '1795524393804'
+  alias: 식물 물주기 하루 전 알림
+  description: 각 식물의 다음 물주기 날짜 하루 전 오전 9시에 휴대폰으로 알림을 보냅니다.
+  triggers:
+  - trigger: time
+    at:
+      entity_id: sensor.cactus_crab_next_watering
+      offset: '-24:00:00'
+    id: crab
+  - trigger: time
+    at:
+      entity_id: sensor.cactus_rabbit_next_watering
+      offset: '-24:00:00'
+    id: rabbit
+  - trigger: time
+    at:
+      entity_id: sensor.aloe_next_watering
+      offset: '-24:00:00'
+    id: aloe
+  actions:
+  - variables:
+      plant: '{{ {''crab'': ''게발선인장'', ''rabbit'': ''토끼선인장'', ''aloe'': ''알로에''}[trigger.id]
+        }}'
+  - action: notify.mobile_app_sm_s942n
+    data:
+      title: "\U0001F335 내일 물주는 날"
+      message: 내일은 {{ plant }} 물주는 날이에요. 물준 뒤 HA에서 '{{ plant }} 물줬음' 버튼을 눌러주세요.
+  mode: queued
+- id: '1795524394107'
+  alias: 식물 물줬음 버튼 → 급수일 기록
+  description: 물줬음 버튼을 누르면 해당 식물의 마지막 급수일을 오늘로 바꿉니다.
+  triggers:
+  - trigger: state
+    entity_id: input_button.cactus_crab_watered
+    not_from:
+    - unavailable
+    - unknown
+    id: crab
+  - trigger: state
+    entity_id: input_button.cactus_rabbit_watered
+    not_from:
+    - unavailable
+    - unknown
+    id: rabbit
+  - trigger: state
+    entity_id: input_button.aloe_watered
+    not_from:
+    - unavailable
+    - unknown
+    id: aloe
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: crab
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.cactus_crab_last_watered
+        data:
+          date: '{{ now().date() }}'
+    - conditions:
+      - condition: trigger
+        id: rabbit
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.cactus_rabbit_last_watered
+        data:
+          date: '{{ now().date() }}'
+    - conditions:
+      - condition: trigger
+        id: aloe
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.aloe_last_watered
+        data:
+          date: '{{ now().date() }}'
+  mode: queued
+- id: '1795933176932'
+  alias: 현관 스위치 복도등 버튼 → 거실 복도등 연동
+  description: 현관 스위치(Switch 3) 2번째 버튼(복도등)을 켜고 끄면 실제 복도등이 연결된 거실 스위치(Switch 1) 복도등도
+    같이 켜고 끈다.
+  triggers:
+  - trigger: state
+    entity_id: switch.1ceungbogdo_switch_3_jomyeong_2
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: switch.1ceungbogdo_switch_3_jomyeong_2
+    from: 'on'
+    to: 'off'
+    id: 'off'
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.geosil_switch_1_jomyeong_4
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.geosil_switch_1_jomyeong_4
+  mode: queued
+- id: '1795933318317'
+  alias: 계단 스위치 2층복도 버튼 → 2층복도 복도등 연동
+  description: 계단 스위치(Switch 19) 1번째 버튼(2층복도)을 켜고 끄면 2층복도 스위치(Switch 13) 복도등도 같이 켜고
+    끈다.
+  triggers:
+  - trigger: state
+    entity_id: light.1ceungbogdo_switch_19_jomyeong_1
+    from: 'off'
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: light.1ceungbogdo_switch_19_jomyeong_1
+    from: 'on'
+    to: 'off'
+    id: 'off'
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.2ceungbogdo_switch_13_jomyeong_3
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.2ceungbogdo_switch_13_jomyeong_3
+  mode: queued
+- id: '1795938027562'
+  alias: 안방 버튼 리모컨
+  description: 안방 Switch 11 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=실링팬 전원, 길게 누르기=에어컨 전원
+  triggers:
+  - trigger: state
+    entity_id: event.anbang_button_3_beoteun_1
+    id: 'on'
+    to:
+  - trigger: state
+    entity_id: event.anbang_button_3_beoteun_2
+    id: 'off'
+    to:
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state is not none and trigger.to_state.state not
+      in [''unknown'',''unavailable''] and trigger.from_state is not none and trigger.from_state.state
+      != ''unavailable'' }}'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_1'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.anbang_switch_11_jomyeong_1
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_2'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.anbang_switch_11_fanswitch
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''long_press'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.anbang_switch_11_eeswitch
+  mode: queued
+  max: 5
+  variables:
+    ev: '{{ trigger.to_state.attributes.event_type | default('''') }}'
+    svc: '{{ ''turn_on'' if trigger.id == ''on'' else ''turn_off'' }}'
+- id: '1795938027717'
+  alias: 준호방 버튼 리모컨
+  description: 준호방 Switch 10 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=실링팬 전원, 길게 누르기=에어컨 전원
+  triggers:
+  - trigger: state
+    entity_id: event.junhobang_button_5_beoteun_1
+    id: 'on'
+    to:
+  - trigger: state
+    entity_id: event.junhobang_button_5_beoteun_2
+    id: 'off'
+    to:
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state is not none and trigger.to_state.state not
+      in [''unknown'',''unavailable''] and trigger.from_state is not none and trigger.from_state.state
+      != ''unavailable'' }}'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_1'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.junhobang_switch_10_jomyeong_1
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_2'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.junhobang_switch_10_fanswitch
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''long_press'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.junhobang_switch_10_eeswitch
+  mode: queued
+  max: 5
+  variables:
+    ev: '{{ trigger.to_state.attributes.event_type | default('''') }}'
+    svc: '{{ ''turn_on'' if trigger.id == ''on'' else ''turn_off'' }}'
+- id: '1795947389887'
+  alias: 주방 버튼 리모컨
+  description: 주방 Switch 2 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=식탁등, 길게 누르기=에어컨 전원
+  triggers:
+  - trigger: state
+    entity_id: event.jubang_button_6_beoteun_1
+    id: 'on'
+    to:
+  - trigger: state
+    entity_id: event.jubang_button_6_beoteun_2
+    id: 'off'
+    to:
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state is not none and trigger.to_state.state not
+      in [''unknown'',''unavailable''] and trigger.from_state is not none and trigger.from_state.state
+      != ''unavailable'' }}'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_1'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.jubang_switch_2_jomyeong_1
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''multi_press_2'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.jubang_switch_2_jomyeong_3
+    - conditions:
+      - condition: template
+        value_template: '{{ ev == ''long_press'' }}'
+      sequence:
+      - action: light.{{ svc }}
+        target:
+          entity_id: light.jubang_switch_2_eeswitch
+  mode: queued
+  max: 5
+  variables:
+    ev: '{{ trigger.to_state.attributes.event_type | default('''') }}'
+    svc: '{{ ''turn_on'' if trigger.id == ''on'' else ''turn_off'' }}'
+- id: '1796125012152'
+  alias: 복층화장실 재실 조명
+  description: '들어올 때(문 열림 또는 PIR 감지) 조명이 꺼져 있으면 켬: 22:00~06:00은 간접등, 그 외 메인등. PIR·mmWave
+    모두 10초간 재실 없음이면 메인등·간접등 끔. (실험용, 다른 화장실로 확장 예정)'
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_door
+    to: 'on'
+    id: enter
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
+    to: 'on'
+    id: enter
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
+    to: 'off'
+    for:
+      seconds: 10
+    id: leave
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
+    to: 'off'
+    for:
+      seconds: 10
+    id: leave
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: enter
+      - condition: state
+        entity_id:
+        - light.bogceunghwajangsil_switch_12_jomyeong_1
+        - light.bogceunghwajangsil_switch_12_jomyeong_2
+        state: 'off'
+      sequence:
+      - if:
+        - condition: time
+          after: '22:00:00'
+          before: 06:00:00
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.bogceunghwajangsil_switch_12_jomyeong_2
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.bogceunghwajangsil_switch_12_jomyeong_1
+    - conditions:
+      - condition: trigger
+        id: leave
+      - condition: state
+        entity_id:
+        - binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
+        - binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
+        state: 'off'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id:
+          - light.bogceunghwajangsil_switch_12_jomyeong_1
+          - light.bogceunghwajangsil_switch_12_jomyeong_2
+  mode: queued
+- id: '1796125012338'
+  alias: 복층화장실 퇴실 후 환풍기
+  description: PIR·mmWave 모두 10초간 재실 없음이 됐을 때 습도가 65% 이상이면 환풍기를 켜고, 습도가 60% 미만으로 내려가거나
+    30분이 지나면 끔. 다시 사람이 들어와 나가면 처음부터 다시 판단. 기준값은 샤워 후 습도 기록 보고 조정.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
+    to: 'off'
+    for:
+      seconds: 10
+  - trigger: state
+    entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
+    to: 'off'
+    for:
+      seconds: 10
+  conditions:
+  - condition: state
+    entity_id:
+    - binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
+    - binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
+    state: 'off'
+  - condition: numeric_state
+    entity_id: sensor.bogceunghwajangsil_temp_sensor_1_seubdo
+    above: 65
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.bogceunghwajangsil_switch_12_fanswitch
+  - wait_template: '{{ states(''sensor.bogceunghwajangsil_temp_sensor_1_seubdo'')
+      | float(100) < 60 }}'
+    timeout:
+      minutes: 30
+  - action: light.turn_off
+    target:
+      entity_id: light.bogceunghwajangsil_switch_12_fanswitch
+  mode: restart
+- id: '1796210465223'
+  alias: cafe 자동 조명
+  description: '켜기 전용: 문 열림 또는 움직임 감지 시 좌측등·우측등이 모두 꺼져 있으면 둘 다 켬(창문 없는 방이라 조도 조건 없음).
+    자동 끄기는 안에서 가만히 있을 때 꺼지는 문제로 제거(2026-12-02).'
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.cafe_door_sensor_2_mun
+    from: 'off'
+    to: 'on'
+  - trigger: state
+    entity_id: binary_sensor.cafe_motion_sensor_3_jaesilgamji
+    from: 'off'
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.cafe_switch_17_jomyeong_1
+    - light.cafe_switch_17_jomyeong_2
+    state: 'off'
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id:
+      - light.cafe_switch_17_jomyeong_1
+      - light.cafe_switch_17_jomyeong_2
+  mode: single
+  max_exceeded: silent
+- id: '1796212560081'
+  alias: 거실화장실 자동 조명 켜기
+  description: 문 열림 또는 움직임 감지 시 메인등·간접등이 모두 꺼져 있으면 메인등을 켬. 켜기 전용(자동 끄기 없음).
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.geosilhwajangsil_door_sensor_4_mun
+    from: 'off'
+    to: 'on'
+  - trigger: state
+    entity_id: binary_sensor.geosilhwajangsil_motion_sensor_4_jaesilgamji
+    from: 'off'
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - light.geosilhwajangsil_switch_5_jomyeong_1
+    - light.geosilhwajangsil_switch_5_jomyeong_2
+    state: 'off'
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.geosilhwajangsil_switch_5_jomyeong_1
+  mode: single
+  max_exceeded: silent
