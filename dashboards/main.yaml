@@ -451,266 +451,341 @@ decluttering_templates:
       custom_fields:
         switches:
           card:
-            type: custom:paper-buttons-row
-            styles:
-              display: block
-              column-gap: 0px
-              column-fill: balance
-              column-count: |
-                [[[
-                  const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                  const count = es.filter(e => e !== 'none').length;
-                  return count > 4 ? 2 : 1;
-                ]]]
-            buttons:
-              - icon: none
-                entity: '[[b1_entity]]'
+            type: custom:layout-card
+            layout_type: custom:grid-layout
+            layout:
+              grid-auto-flow: column
+              grid-auto-columns: max-content
+              grid-template-rows: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                const c = es.filter(e => e !== ''none'').length; return ''repeat(''
+                + (c > 4 ? Math.ceil(c / 2) : c) + '', auto)''; ]]]'
+              grid-gap: '0'
+              margin: '0'
+              padding: '0'
+              card_margin: '0'
+              --card-margin: '0'
+            cards:
+              - type: custom:button-card
                 name: '[[b1_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b1_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b1_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b1_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b1_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 0 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 0 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b1_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b1_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 0 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 0 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
-              - icon: none
-                entity: '[[b2_entity]]'
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
+              - type: custom:button-card
                 name: '[[b2_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b2_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b2_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b2_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b2_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 1 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 1 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b2_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b2_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 1 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 1 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
-              - icon: none
-                entity: '[[b3_entity]]'
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
+              - type: custom:button-card
                 name: '[[b3_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b3_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b3_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b3_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b3_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 2 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 2 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b3_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b3_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 2 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 2 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
-              - icon: none
-                entity: '[[b4_entity]]'
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
+              - type: custom:button-card
                 name: '[[b4_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b4_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b4_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b4_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b4_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 3 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 3 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b4_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b4_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 3 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 3 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
-              - icon: none
-                entity: '[[b5_entity]]'
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
+              - type: custom:button-card
                 name: '[[b5_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b5_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b5_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b5_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b5_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 4 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 4 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b5_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b5_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 4 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 4 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
-              - icon: none
-                entity: '[[b6_entity]]'
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
+              - type: custom:button-card
                 name: '[[b6_name]]'
+                show_icon: false
                 show_state: false
+                triggers_update:
+                  - '[[b6_entity]]'
                 tap_action:
-                  action: toggle
-                ripple: none
+                  action: perform-action
+                  perform_action: homeassistant.toggle
+                  target:
+                    entity_id: '[[b6_entity]]'
                 styles:
-                  button:
-                    display: |
-                      [[[ return '[[b6_entity]]' === 'none' ? 'none' : undefined ]]]
-                    background: |
-                      [[[ return states['[[b6_entity]]']?.state === 'on' ? 'var(--active-small)' : 'white'; ]]]
-                    border-radius: 0
-                    border-left: 2px solid black
-                    border-right: 2px solid black
-                    border-top: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        return es.findIndex(e => e !== 'none') === 5 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    border-bottom: |
-                      [[[
-                        const es = ['[[b1_entity]]','[[b2_entity]]','[[b3_entity]]','[[b4_entity]]','[[b5_entity]]','[[b6_entity]]'];
-                        let last = -1; es.forEach((e, i) => { if (e !== 'none') last = i; });
-                        return last === 5 ? '2px solid black' : '1px solid black';
-                      ]]]
-                    transition: background 0.2s ease
-                    width: 60px
-                    height: '[[button_height]]'
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: 1fr
+                    - grid-template-rows: 1fr
+                  card:
+                    - display: '[[[ return ''[[b6_entity]]'' === ''none'' ? ''none''
+                        : ''block''; ]]]'
+                    - background: '[[[ return states[''[[b6_entity]]'']?.state ===
+                        ''on'' ? ''var(--active-small)'' : ''white''; ]]]'
+                    - border-radius: '0'
+                    - box-shadow: none
+                    - padding: '0'
+                    - border-left: 2px solid black
+                    - border-right: 2px solid black
+                    - border-top: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        return es.findIndex(e => e !== ''none'') === 5 ? ''2px solid
+                        black'' : ''1px solid black''; ]]]'
+                    - border-bottom: '[[[ const es = [''[[b1_entity]]'',''[[b2_entity]]'',''[[b3_entity]]'',''[[b4_entity]]'',''[[b5_entity]]'',''[[b6_entity]]''];
+                        let last = -1; es.forEach((e, i) => { if (e !== ''none'')
+                        last = i; }); return last === 5 ? ''2px solid black'' : ''1px
+                        solid black''; ]]]'
+                    - transition: background 0.2s ease
+                    - width: 72px
+                    - height: calc(1.2 * [[button_height]])
+                    - box-sizing: border-box
                   name:
-                    - font-size: 10px
+                    - font-size: 12px
                     - font-weight: 600
                     - color: black
                     - white-space: nowrap
                     - text-align: center
                     - align-self: center
                     - justify-self: center
-                    - margin-left: -22px
-                    - line-height: 1
+                    - line-height: '1.4'
+                    - overflow: visible
+                    - padding: 1px 0
+                card_mod:
+                  style: |
+                    :host { margin: 0 !important; }
+                    ha-card { margin: 0 !important; }
       styles:
         grid:
           - grid-template-areas: '"n switches" "i switches"'
           - grid-template-columns: 1fr min-content
           - grid-template-rows: min-content 1fr
         card:
-          - padding: 22px
-          - height: 200px
+          - padding: 18px 22px
+          - height: auto
+          - min-height: 206px
           - background-color: var(--gray100)
           - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px #ffffff'
           - border: 1px solid rgba(255,255,255,0.1)
@@ -1904,7 +1979,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 거실 스위치
+                  - title: 스위치
                   - room_icon: mdi:sofa
                   - circle_bg: '#feeacc'
                   - icon_color: orange
@@ -1929,7 +2004,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -1940,7 +2015,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.geosil_nanbang
                     icon: mdi:radiator
-                    name: 거실 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -1958,7 +2033,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.geosil_eeokeon
                     icon: mdi:air-conditioner
-                    name: 거실 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -1977,7 +2052,7 @@ views:
                         }
                   - type: custom:mushroom-cover-card
                     entity: cover.geosil_seumateu_keoteun_curtain
-                    name: 거실 커튼
+                    name: 커튼
                     icon: mdi:curtains
                     show_buttons_control: true
                     show_position_control: false
@@ -2037,7 +2112,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 주방 스위치
+                  - title: 스위치
                   - room_icon: mdi:kettle-steam
                   - circle_bg: '#b2dfdb'
                   - icon_color: '#00695c'
@@ -2062,7 +2137,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 7fr 5fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2073,7 +2148,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.jubang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 주방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2112,8 +2187,6 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                    view_layout:
-                      grid-column-start: '1'
                 grid_options:
                   columns: 12
                   rows: auto
@@ -2157,7 +2230,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 화장실 스위치
+                  - title: 스위치
                   - room_icon: mdi:shower
                   - circle_bg: '#ceeefd'
                   - icon_color: '#1fb1f2'
@@ -2214,7 +2287,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 화장실 스위치
+                  - title: 스위치
                   - room_icon: mdi:toilet
                   - circle_bg: '#e1d8f1'
                   - icon_color: purple
@@ -2335,7 +2408,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 안방 스위치
+                  - title: 스위치
                   - room_icon: mdi:account-multiple
                   - circle_bg: '#fdd9d7'
                   - icon_color: red
@@ -2355,7 +2428,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2366,7 +2439,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.anbang_nanbang
                     icon: mdi:radiator
-                    name: 안방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2384,7 +2457,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.anbang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 안방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2444,7 +2517,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 준호방 스위치
+                  - title: 스위치
                   - room_icon: mdi:face-man-shimmer-outline
                   - circle_bg: '#dbefdc'
                   - icon_color: black
@@ -2469,7 +2542,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2480,7 +2553,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.junhobang_nanbang
                     icon: mdi:radiator
-                    name: 준호방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2498,7 +2571,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.junhobang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 준호방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2558,7 +2631,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 나경방 스위치
+                  - title: 스위치
                   - room_icon: mdi:face-woman-outline
                   - circle_bg: '#fcef83'
                   - icon_color: black
@@ -2583,7 +2656,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2594,7 +2667,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.nagyeongbang_nanbang
                     icon: mdi:radiator
-                    name: 나경방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2612,7 +2685,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.nagyeongbang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 나경방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2672,7 +2745,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 옷방 스위치
+                  - title: 스위치
                   - room_icon: mdi:hanger
                   - circle_bg: '#ffcc66'
                   - icon_color: brown
@@ -2697,7 +2770,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2708,7 +2781,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.osbang_nanbang
                     icon: mdi:radiator
-                    name: 옷방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2726,7 +2799,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.osbang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 옷방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2768,7 +2841,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 창고 스위치
+                  - title: 스위치
                   - room_icon: mdi:package-variant-closed
                   - circle_bg: '#e0e0e0'
                   - icon_color: '#616161'
@@ -2807,7 +2880,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 실외기실 스위치
+                  - title: 스위치
                   - room_icon: mdi:hvac
                   - circle_bg: '#cfd8dc'
                   - icon_color: '#455a64'
@@ -2846,7 +2919,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 세탁실 스위치
+                  - title: 스위치
                   - room_icon: mdi:washing-machine
                   - circle_bg: '#b3e5fc'
                   - icon_color: '#0277bd'
@@ -2871,7 +2944,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2944,7 +3017,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 공부방 스위치
+                  - title: 스위치
                   - room_icon: mdi:desk
                   - circle_bg: '#c8e6c9'
                   - icon_color: '#2e7d32'
@@ -2969,7 +3042,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -2980,7 +3053,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.gongbubang_nanbang
                     icon: mdi:radiator
-                    name: 공부방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -2998,7 +3071,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.gongbubang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 공부방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -3058,7 +3131,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 지하방 스위치
+                  - title: 스위치
                   - room_icon: mdi:face-woman-profile
                   - circle_bg: '#e1bee7'
                   - icon_color: '#6a1b9a'
@@ -3083,7 +3156,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -3094,7 +3167,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.jihabang_nanbang
                     icon: mdi:radiator
-                    name: 지하방 난방
+                    name: 난방
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -3112,7 +3185,7 @@ views:
                   - type: custom:mushroom-climate-card
                     entity: climate.jihabang_eeokeon
                     icon: mdi:air-conditioner
-                    name: 지하방 에어컨
+                    name: 에어컨
                     show_temperature_control: true
                     hvac_modes:
                       - 'off'
@@ -3172,7 +3245,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: cafe 스위치
+                  - title: 스위치
                   - room_icon: mdi:coffee
                   - circle_bg: '#ffccbc'
                   - icon_color: '#d84315'
@@ -3229,7 +3302,7 @@ views:
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 화장실 스위치
+                  - title: 스위치
                   - room_icon: mdi:shower-head
                   - circle_bg: '#ceeefd'
                   - icon_color: '#1fb1f2'
@@ -3414,10 +3487,57 @@ views:
               main: []
               bottom: []
             cards:
+              - type: custom:button-card
+                entity: binary_sensor.2ceungbogdo_door_sensor_3_mun
+                name: 발코니 문
+                show_state: false
+                tap_action:
+                  action: more-info
+                icon: '[[[ const s = states[''binary_sensor.2ceungbogdo_door_sensor_3_mun'']?.state;
+                  return s === ''on'' ? ''mdi:door-open'' : ''mdi:door-closed''; ]]]'
+                custom_fields:
+                  status: '[[[ const s = states[''binary_sensor.2ceungbogdo_door_sensor_3_mun'']?.state;
+                    return s === ''on'' ? ''열림'' : (s === ''off'' ? ''닫힘'' : ''—'');
+                    ]]]'
+                styles:
+                  grid:
+                    - grid-template-areas: '"i n status"'
+                    - grid-template-columns: min-content 1fr min-content
+                    - align-items: center
+                    - column-gap: 6px
+                  card:
+                    - background-color: var(--gray100)
+                    - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px #ffffff'
+                    - border: 1px solid rgba(255,255,255,0.1)
+                    - padding: 6px 10px
+                    - border-left: '[[[ const s = states[''binary_sensor.2ceungbogdo_door_sensor_3_mun'']?.state;
+                        return s === ''on'' ? ''4px solid #F97316'' : ''4px solid
+                        #00C853''; ]]]'
+                  name:
+                    - font-size: 12px
+                    - font-weight: 500
+                    - color: black
+                    - justify-self: start
+                  icon:
+                    - width: 18px
+                    - color: '[[[ const s = states[''binary_sensor.2ceungbogdo_door_sensor_3_mun'']?.state;
+                        return s === ''on'' ? ''#F97316'' : ''#00C853''; ]]]'
+                  custom_fields:
+                    status:
+                      - font-size: 12px
+                      - font-weight: 700
+                grid_options:
+                  columns: 4
+                  rows: auto
+              - type: custom:gap-card
+                height: 5px
+                grid_options:
+                  columns: 12
+                  rows: auto
               - type: custom:decluttering-card
                 template: room_switch_panel
                 variables:
-                  - title: 2층복도 스위치
+                  - title: 스위치
                   - room_icon: mdi:stairs
                   - circle_bg: '#d7ccc8'
                   - icon_color: '#5d4037'
@@ -6704,11 +6824,13 @@ views:
                                 - input_boolean.ceongso_anbang
                                 - input_boolean.ceongso_nagyeongbang
                                 - input_boolean.ceongso_osbang
+                                - input_boolean.ceongso_junhobang
                               label: '[[[ if (states[''input_boolean.ceongso_jeonce'']?.state
                                 === ''on'') return ''전체 선택됨''; const ids=[''input_boolean.ceongso_geosil'',
                                 ''input_boolean.ceongso_jubang'', ''input_boolean.ceongso_bogdo'',
                                 ''input_boolean.ceongso_anbang'', ''input_boolean.ceongso_nagyeongbang'',
-                                ''input_boolean.ceongso_osbang'']; const n=ids.filter(e=>states[e]&&states[e].state===''on'').length;
+                                ''input_boolean.ceongso_osbang'', ''input_boolean.ceongso_junhobang''];
+                                const n=ids.filter(e=>states[e]&&states[e].state===''on'').length;
                                 return n ? `선택한 방 ${n}개` : ''''; ]]]'
                               styles:
                                 card:
@@ -6748,13 +6870,60 @@ views:
                                   - font-size: 14px
                                   - color: black
                                   - opacity: 0.7
+                            - type: custom:button-card
+                              icon: mdi:face-man-shimmer-outline
+                              entity: input_boolean.ceongso_junhobang
+                              name: 준호방
+                              view_layout:
+                                grid-area: junho
+                              tap_action:
+                                action: toggle
+                              state:
+                                - value: 'on'
+                                  styles:
+                                    card:
+                                      - background: var(--active-big)
+                              styles:
+                                card:
+                                  - padding: 8px
+                                  - border-radius: 6px 6px 36px 36px
+                                  - background: var(--gray100)
+                                  - box-shadow: '8px 8px 16px var(--gray300), -8px
+                                      -8px 16px #ffffff'
+                                  - height: 100%
+                                grid:
+                                  - grid-template-areas: '"i" "n"'
+                                  - grid-template-rows: min-content 1fr
+                                  - grid-template-columns: 1fr
+                                icon:
+                                  - width: 26px
+                                  - color: black
+                                img_cell:
+                                  - justify-self: end
+                                  - align-self: start
+                                  - border-radius: 100%
+                                  - box-shadow: 3px 3px 6px rgba(0,0,0,0.1), -3px
+                                      -3px 6px rgba(255,255,255,0.8)
+                                  - background: '#dbefdc'
+                                  - width: 42px
+                                  - height: 42px
+                                name:
+                                  - justify-self: start
+                                  - align-self: end
+                                  - text-align: left
+                                  - font-size: 20px
+                                  - font-weight: 500
+                                  - color: black
+                                  - padding: 0 10px 10px
+                                  - white-space: nowrap
+                                  - overflow: hidden
+                                  - text-overflow: ellipsis
+                                  - max-width: 100%
                           layout:
                             grid-template-columns: repeat(3, minmax(0, 1fr))
-                            grid-template-rows: 100px 120px 120px
-                            grid-template-areas: |
-                              "all start start"
-                              "livingroom kitchen corridor"
-                              "master nakyung dress"
+                            grid-template-rows: 100px 120px 120px 120px
+                            grid-template-areas: '"all start start" "livingroom kitchen
+                              corridor" "master nakyung dress" "junho . ."'
                   - type: custom:local-conditional-card
                     id: tab_2
                     default: hide
@@ -7631,7 +7800,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -7639,12 +7808,14 @@ views:
                     '(max-width: 600px)':
                       grid-template-columns: 1fr
                 cards:
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.anbang_eeokeon
-                    icon: mdi:account-multiple
                     name: 안방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:account-multiple
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7654,12 +7825,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.geosil_eeokeon
-                    icon: mdi:sofa
                     name: 거실
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:sofa
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7669,12 +7842,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.junhobang_eeokeon
-                    icon: mdi:face-man-shimmer-outline
                     name: 준호방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-man-shimmer-outline
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7684,12 +7859,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.nagyeongbang_eeokeon
-                    icon: mdi:face-woman-outline
                     name: 나경방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-woman-outline
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7699,12 +7876,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.osbang_eeokeon
-                    icon: mdi:hanger
                     name: 옷방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:hanger
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7714,12 +7893,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.jubang_eeokeon
-                    icon: mdi:kettle-steam
                     name: 주방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:kettle-steam
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7729,12 +7910,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.gongbubang_eeokeon
-                    icon: mdi:desk
                     name: 공부방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:desk
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7744,12 +7927,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.jihabang_eeokeon
-                    icon: mdi:face-woman-profile
                     name: 지하방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-woman-profile
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7784,7 +7969,7 @@ views:
               - type: custom:layout-card
                 layout_type: custom:grid-layout
                 layout:
-                  grid-template-columns: 5fr 7fr
+                  grid-template-columns: 1fr 1fr
                   grid-gap: 12px
                   margin: '0'
                   padding: '0'
@@ -7792,12 +7977,14 @@ views:
                     '(max-width: 600px)':
                       grid-template-columns: 1fr
                 cards:
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.anbang_nanbang
-                    icon: mdi:account-multiple
                     name: 안방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:account-multiple
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7807,12 +7994,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.geosil_nanbang
-                    icon: mdi:sofa
                     name: 거실
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:sofa
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7822,12 +8011,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.junhobang_nanbang
-                    icon: mdi:face-man-shimmer-outline
                     name: 준호방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-man-shimmer-outline
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7837,12 +8028,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.nagyeongbang_nanbang
-                    icon: mdi:face-woman-outline
                     name: 나경방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-woman-outline
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7852,12 +8045,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.osbang_nanbang
-                    icon: mdi:hanger
                     name: 옷방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:hanger
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7867,12 +8062,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.gongbubang_nanbang
-                    icon: mdi:desk
                     name: 공부방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:desk
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7882,12 +8079,14 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
-                  - type: custom:mushroom-climate-card
+                  - type: tile
                     entity: climate.jihabang_nanbang
-                    icon: mdi:face-woman-profile
                     name: 지하방
-                    show_temperature_control: true
-                    fill_container: false
+                    icon: mdi:face-woman-profile
+                    features:
+                      - type: target-temperature
+                    features_position: bottom
+                    vertical: false
                     card_mod:
                       style: |
                         ha-card {
@@ -7919,320 +8118,342 @@ views:
               main: []
               bottom: []
             cards:
-              - type: custom:button-card
-                entity: light.geosilhwajangsil_switch_5_fanswitch
-                name: 거실
-                icon: mdi:fan
-                show_state: false
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                custom_fields:
-                  status: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
-                    return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
-                    ]]]'
-                styles:
-                  grid:
-                    - grid-template-areas: '"i n status"'
-                    - grid-template-columns: min-content 1fr min-content
-                    - align-items: center
-                    - column-gap: 6px
-                  card:
-                    - background-color: var(--gray100)
-                    - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px #ffffff'
-                    - border: 1px solid rgba(255,255,255,0.1)
-                    - padding: 6px 10px
-                    - border-left: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
-                        return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
-                        #BDBDBD''; ]]]'
-                  name:
-                    - font-size: 12px
-                    - font-weight: 500
-                    - color: black
-                    - justify-self: start
-                  icon:
-                    - width: 18px
-                    - color: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
-                        return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
-                  custom_fields:
-                    status:
-                      - font-size: 12px
-                      - font-weight: 700
-                grid_options:
-                  columns: 4
-                  rows: auto
-              - type: custom:button-card
-                entity: light.anbanghwajangsil_switch_4_fanswitch
-                name: 안방
-                icon: mdi:fan
-                show_state: false
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                custom_fields:
-                  status: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
-                    return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
-                    ]]]'
-                styles:
-                  grid:
-                    - grid-template-areas: '"i n status"'
-                    - grid-template-columns: min-content 1fr min-content
-                    - align-items: center
-                    - column-gap: 6px
-                  card:
-                    - background-color: var(--gray100)
-                    - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px #ffffff'
-                    - border: 1px solid rgba(255,255,255,0.1)
-                    - padding: 6px 10px
-                    - border-left: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
-                        return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
-                        #BDBDBD''; ]]]'
-                  name:
-                    - font-size: 12px
-                    - font-weight: 500
-                    - color: black
-                    - justify-self: start
-                  icon:
-                    - width: 18px
-                    - color: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
-                        return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
-                  custom_fields:
-                    status:
-                      - font-size: 12px
-                      - font-weight: 700
-                grid_options:
-                  columns: 4
-                  rows: auto
-              - type: custom:button-card
-                entity: light.bogceunghwajangsil_switch_12_fanswitch
-                name: 복층
-                icon: mdi:fan
-                show_state: false
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                custom_fields:
-                  status: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
-                    return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
-                    ]]]'
-                styles:
-                  grid:
-                    - grid-template-areas: '"i n status"'
-                    - grid-template-columns: min-content 1fr min-content
-                    - align-items: center
-                    - column-gap: 6px
-                  card:
-                    - background-color: var(--gray100)
-                    - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px #ffffff'
-                    - border: 1px solid rgba(255,255,255,0.1)
-                    - padding: 6px 10px
-                    - border-left: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
-                        return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
-                        #BDBDBD''; ]]]'
-                  name:
-                    - font-size: 12px
-                    - font-weight: 500
-                    - color: black
-                    - justify-self: start
-                  icon:
-                    - width: 18px
-                    - color: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
-                        return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
-                  custom_fields:
-                    status:
-                      - font-size: 12px
-                      - font-weight: 700
-                grid_options:
-                  columns: 4
-                  rows: auto
+              - type: custom:layout-card
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: 1fr 1fr 1fr
+                  grid-gap: 12px
+                  margin: '0'
+                  padding: '0'
+                cards:
+                  - type: custom:button-card
+                    entity: light.geosilhwajangsil_switch_5_fanswitch
+                    name: 거실
+                    icon: mdi:fan
+                    show_state: false
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    custom_fields:
+                      status: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
+                        return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
+                        ]]]'
+                    styles:
+                      grid:
+                        - grid-template-areas: '"i n status"'
+                        - grid-template-columns: min-content 1fr min-content
+                        - align-items: center
+                        - column-gap: 6px
+                      card:
+                        - background-color: var(--gray100)
+                        - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px
+                            #ffffff'
+                        - border: 1px solid rgba(255,255,255,0.1)
+                        - padding: 6px 10px
+                        - border-left: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
+                            return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
+                            #BDBDBD''; ]]]'
+                      name:
+                        - font-size: 12px
+                        - font-weight: 500
+                        - color: black
+                        - justify-self: start
+                      icon:
+                        - width: 18px
+                        - color: '[[[ const s = states[''light.geosilhwajangsil_switch_5_fanswitch'']?.state;
+                            return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
+                      custom_fields:
+                        status:
+                          - font-size: 12px
+                          - font-weight: 700
+                    grid_options:
+                      columns: 4
+                      rows: auto
+                  - type: custom:button-card
+                    entity: light.anbanghwajangsil_switch_4_fanswitch
+                    name: 안방
+                    icon: mdi:fan
+                    show_state: false
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    custom_fields:
+                      status: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
+                        return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
+                        ]]]'
+                    styles:
+                      grid:
+                        - grid-template-areas: '"i n status"'
+                        - grid-template-columns: min-content 1fr min-content
+                        - align-items: center
+                        - column-gap: 6px
+                      card:
+                        - background-color: var(--gray100)
+                        - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px
+                            #ffffff'
+                        - border: 1px solid rgba(255,255,255,0.1)
+                        - padding: 6px 10px
+                        - border-left: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
+                            return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
+                            #BDBDBD''; ]]]'
+                      name:
+                        - font-size: 12px
+                        - font-weight: 500
+                        - color: black
+                        - justify-self: start
+                      icon:
+                        - width: 18px
+                        - color: '[[[ const s = states[''light.anbanghwajangsil_switch_4_fanswitch'']?.state;
+                            return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
+                      custom_fields:
+                        status:
+                          - font-size: 12px
+                          - font-weight: 700
+                    grid_options:
+                      columns: 4
+                      rows: auto
+                  - type: custom:button-card
+                    entity: light.bogceunghwajangsil_switch_12_fanswitch
+                    name: 복층
+                    icon: mdi:fan
+                    show_state: false
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    custom_fields:
+                      status: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
+                        return s === ''on'' ? ''켜짐'' : (s === ''off'' ? ''꺼짐'' : ''—'');
+                        ]]]'
+                    styles:
+                      grid:
+                        - grid-template-areas: '"i n status"'
+                        - grid-template-columns: min-content 1fr min-content
+                        - align-items: center
+                        - column-gap: 6px
+                      card:
+                        - background-color: var(--gray100)
+                        - box-shadow: '8px 8px 16px var(--gray300), -8px -8px 16px
+                            #ffffff'
+                        - border: 1px solid rgba(255,255,255,0.1)
+                        - padding: 6px 10px
+                        - border-left: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
+                            return s === ''on'' ? ''4px solid #00C853'' : ''4px solid
+                            #BDBDBD''; ]]]'
+                      name:
+                        - font-size: 12px
+                        - font-weight: 500
+                        - color: black
+                        - justify-self: start
+                      icon:
+                        - width: 18px
+                        - color: '[[[ const s = states[''light.bogceunghwajangsil_switch_12_fanswitch'']?.state;
+                            return s === ''on'' ? ''#00C853'' : ''#9E9E9E''; ]]]'
+                      custom_fields:
+                        status:
+                          - font-size: 12px
+                          - font-weight: 700
+                    grid_options:
+                      columns: 4
+                      rows: auto
               - type: custom:gap-card
                 height: 12px
                 grid_options:
                   columns: 12
                   rows: auto
-              - type: custom:mushroom-entity-card
-                entity: light.geosil_switch_1_fanswitch
-                name: 거실 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.geosil_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.geosil_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-entity-card
-                entity: light.anbang_switch_11_fanswitch
-                name: 안방 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.anbang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.anbang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-entity-card
-                entity: light.junhobang_switch_10_fanswitch
-                name: 준호방 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.junhobang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.junhobang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-entity-card
-                entity: light.nagyeongbang_switch_14_fanswitch
-                name: 나경방 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.nagyeongbang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.nagyeongbang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-entity-card
-                entity: switch.gongbubang_switch_6_fanswitch
-                name: 공부방 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-fan-card
-                entity: fan.seojae_silringpaen
-                icon: mdi:remote
-                name: 공부방 실링팬 (RF 실험)
-                show_percentage_control: true
-                show_oscillate_control: false
-                show_direction_control: false
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 2
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.seojae_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.seojae_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
-              - type: custom:mushroom-entity-card
-                entity: light.cafe_switch_17_fanswitch
-                name: cafe 실링팬
-                icon: mdi:ceiling-fan
-                icon_color: blue
-                tap_action:
-                  action: toggle
-                hold_action:
-                  action: more-info
-                fill_container: false
-                grid_options:
-                  columns: 6
-                  rows: 1
-                card_mod:
-                  style: |
-                    ha-card {
-                      background-color: var(--gray100);
-                      box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                      border: 1px solid rgba(255,255,255,0.1);
-                      border-radius: 16px;
-                      padding: 12px;
-                    }
-                    mushroom-shape-icon {
-                      --icon-color: {{ '#4CAF50' if is_state('fan.cafe_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                      --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.cafe_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                    }
+              - type: custom:layout-card
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: 1fr 1fr
+                  grid-gap: 12px
+                  margin: '0'
+                  padding: '0'
+                  mediaquery:
+                    '(max-width: 600px)':
+                      grid-template-columns: 1fr
+                cards:
+                  - type: custom:mushroom-entity-card
+                    entity: light.geosil_switch_1_fanswitch
+                    name: 거실 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.geosil_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.geosil_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-entity-card
+                    entity: light.anbang_switch_11_fanswitch
+                    name: 안방 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.anbang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.anbang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-entity-card
+                    entity: light.junhobang_switch_10_fanswitch
+                    name: 준호방 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.junhobang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.junhobang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-entity-card
+                    entity: light.nagyeongbang_switch_14_fanswitch
+                    name: 나경방 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.nagyeongbang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.nagyeongbang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-entity-card
+                    entity: switch.gongbubang_switch_6_fanswitch
+                    name: 공부방 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-entity-card
+                    entity: light.cafe_switch_17_fanswitch
+                    name: cafe 실링팬
+                    icon: mdi:ceiling-fan
+                    icon_color: blue
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 1
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.cafe_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.cafe_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
+                  - type: custom:mushroom-fan-card
+                    entity: fan.seojae_silringpaen
+                    icon: mdi:remote
+                    name: 공부방 실링팬 (RF 실험)
+                    show_percentage_control: true
+                    show_oscillate_control: false
+                    show_direction_control: false
+                    fill_container: false
+                    grid_options:
+                      columns: 6
+                      rows: 2
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                        mushroom-shape-icon {
+                          --icon-color: {{ '#4CAF50' if is_state('fan.seojae_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
+                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.seojae_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
+                        }
           - type: custom:bubble-card
             card_type: pop-up
             hash: '#plants'

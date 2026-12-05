@@ -74,38 +74,32 @@ night_mode_1f:
 night_mode_2f:
   alias: 2층 취침
   description: 2층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch 채널은
-    제외)
+    제외). 계단 스위치(1층 Switch 19) 2층복도 버튼도 함께 끔.
   icon: mdi:sleep
   mode: single
   sequence:
-  - alias: 2층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
-    action: light.turn_off
+  - action: light.turn_off
+    alias: 2층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
     target:
       entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
         reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch)$'') | list }}'
-  - alias: 공부방 스위치(스위치 도메인) 조명 끄기
-    action: switch.turn_off
+  - action: switch.turn_off
+    alias: 공부방 스위치(스위치 도메인) 조명 끄기
     target:
       entity_id:
       - switch.gongbubang_switch_6_jomyeong_1
       - switch.gongbubang_switch_6_jomyeong_2
+  - action: light.turn_off
+    alias: 계단 스위치(1층 Switch 19) 2층복도 버튼 끄기
+    target:
+      entity_id: light.1ceungbogdo_switch_19_jomyeong_1
 robot_cheongso_seontaeg_bang:
   alias: 로봇청소기 선택한 방 청소
   description: '청소기 팝업 구역 탭에서 켜 둔 방(input_boolean.ceongso_*)만 로보락 segment 청소. ''전체''가
-    켜져 있으면 전체 청소. 아무것도 선택 안 했으면 아무 동작 안 함. 보낸 뒤 선택 해제. 방 번호: 1 안방, 3 거실, 4 주방, 8 복도,
-    9 옷방, 11 나경방 (준호방 미매핑).'
+    켜져 있으면 전체 청소. 아무것도 선택 안 했으면 아무 동작 안 함. 보낸 뒤 선택 해제. 방 번호: 1 안방, 3 거실, 4 주방, 7 준호방(추정,
+    시험 중), 8 복도, 9 옷방, 11 나경방.'
   icon: mdi:robot-vacuum
   mode: single
-  variables:
-    room_map:
-      input_boolean.ceongso_geosil: 3
-      input_boolean.ceongso_jubang: 4
-      input_boolean.ceongso_bogdo: 8
-      input_boolean.ceongso_anbang: 1
-      input_boolean.ceongso_nagyeongbang: 11
-      input_boolean.ceongso_osbang: 9
-    segments: '{% set ns = namespace(s=[]) %}{% for e, i in room_map.items() if is_state(e,
-      ''on'') %}{% set ns.s = ns.s + [i] %}{% endfor %}{{ ns.s }}'
   sequence:
   - choose:
     - conditions:
@@ -121,11 +115,11 @@ robot_cheongso_seontaeg_bang:
         value_template: '{{ segments | length > 0 }}'
       sequence:
       - action: vacuum.send_command
-        target:
-          entity_id: vacuum.jubang_s9_maxv_ultra
         data:
           command: app_segment_clean
           params: '{{ segments }}'
+        target:
+          entity_id: vacuum.jubang_s9_maxv_ultra
     default:
     - stop: 선택한 방이 없음
   - action: input_boolean.turn_off
@@ -138,26 +132,42 @@ robot_cheongso_seontaeg_bang:
       - input_boolean.ceongso_anbang
       - input_boolean.ceongso_nagyeongbang
       - input_boolean.ceongso_osbang
+      - input_boolean.ceongso_junhobang
+  variables:
+    room_map:
+      input_boolean.ceongso_anbang: 1
+      input_boolean.ceongso_bogdo: 8
+      input_boolean.ceongso_geosil: 3
+      input_boolean.ceongso_jubang: 4
+      input_boolean.ceongso_junhobang: 7
+      input_boolean.ceongso_nagyeongbang: 11
+      input_boolean.ceongso_osbang: 9
+    segments: '{% set ns = namespace(s=[]) %}{% for e, i in room_map.items() if is_state(e,
+      ''on'') %}{% set ns.s = ns.s + [i] %}{% endfor %}{{ ns.s }}'
 away_mode_2f:
   alias: 2층 외출
   description: 2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지
-    않음)
+    않음). 계단 스위치(1층 Switch 19) 2층복도 버튼도 함께 끔.
   icon: mdi:door-closed-lock
   mode: single
   sequence:
-  - alias: 2층 light 끄기 (outlet/allswitch 제외)
-    action: light.turn_off
+  - action: light.turn_off
+    alias: 2층 light 끄기 (outlet/allswitch 제외)
     target:
       entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
         reject(''search'', ''_(outlet|allswitch)$'') | list }}'
-  - alias: 공부방 스위치(스위치 도메인) 끄기
-    action: switch.turn_off
+  - action: switch.turn_off
+    alias: 공부방 스위치(스위치 도메인) 끄기
     target:
       entity_id:
       - switch.gongbubang_switch_6_jomyeong_1
       - switch.gongbubang_switch_6_jomyeong_2
       - switch.gongbubang_switch_6_fanswitch
       - switch.gongbubang_switch_6_eeswitch
+  - action: light.turn_off
+    alias: 계단 스위치(1층 Switch 19) 2층복도 버튼 끄기
+    target:
+      entity_id: light.1ceungbogdo_switch_19_jomyeong_1
 away_mode_all:
   alias: 전체 외출
   description: 1층+2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지
