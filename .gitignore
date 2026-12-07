@@ -1,6 +1,7 @@
 secrets.yaml
 .storage/
 .cloud/
+*.skp
 *.db
 *.db-*
 home-assistant.log*

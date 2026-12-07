@@ -1016,8 +1016,8 @@
   mode: queued
 - id: '1796125012338'
   alias: 복층화장실 퇴실 후 환풍기
-  description: PIR·mmWave 모두 10초간 재실 없음이 됐을 때 습도가 65% 이상이면 환풍기를 켜고, 습도가 60% 미만으로 내려가거나
-    30분이 지나면 끔. 다시 사람이 들어와 나가면 처음부터 다시 판단. 기준값은 샤워 후 습도 기록 보고 조정.
+  description: PIR·mmWave 모두 10초간 재실 없음이 되면 환풍기를 켜고 3분 후 끔. 다시 들어왔다 나가면 3분을 처음부터 다시
+    셈. (습도 기준은 샤워 후 습도 기록 보고 나중에 적용)
   triggers:
   - trigger: state
     entity_id: binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
@@ -1035,17 +1035,12 @@
     - binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
     - binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
     state: 'off'
-  - condition: numeric_state
-    entity_id: sensor.bogceunghwajangsil_temp_sensor_1_seubdo
-    above: 65
   actions:
   - action: light.turn_on
     target:
       entity_id: light.bogceunghwajangsil_switch_12_fanswitch
-  - wait_template: '{{ states(''sensor.bogceunghwajangsil_temp_sensor_1_seubdo'')
-      | float(100) < 60 }}'
-    timeout:
-      minutes: 30
+  - delay:
+      minutes: 3
   - action: light.turn_off
     target:
       entity_id: light.bogceunghwajangsil_switch_12_fanswitch
@@ -1101,3 +1096,109 @@
       entity_id: light.geosilhwajangsil_switch_5_jomyeong_1
   mode: single
   max_exceeded: silent
+- id: aloe_mulju_gi_allim
+  alias: 알로에 물주기 알림
+  description: 공부방 알로에베라 화분 토양 수분이 경고값(number.gongbubang_soil_sensor_1_soil_warning)
+    아래로 내려가면 폰으로 알림. 낮 8~22시에만 보내고, 계속 건조하면 매일 오전 9시에 다시 알림.
+  triggers:
+  - below: number.gongbubang_soil_sensor_1_soil_warning
+    entity_id: sensor.gongbubang_soil_sensor_1_soil_moisture
+    trigger: numeric_state
+  - at: 09:00:00
+    trigger: time
+  conditions:
+  - after: 08:00:00
+    before: '22:00:00'
+    condition: time
+  - below: number.gongbubang_soil_sensor_1_soil_warning
+    condition: numeric_state
+    entity_id: sensor.gongbubang_soil_sensor_1_soil_moisture
+  actions:
+  - action: notify.mobile_app_sm_s942n
+    data:
+      message: 공부방 알로에 토양 수분 {{ states('sensor.gongbubang_soil_sensor_1_soil_moisture')
+        }}% (기준 {{ states('number.gongbubang_soil_sensor_1_soil_warning') | int(0)
+        }}%). 물을 주세요.
+      title: 알로에베라 물 줄 시간
+  mode: single
+- id: cafe_beoteun_3_plug_yeondong
+  alias: cafe 우측방 전원 버튼 ↔ Plug 6 연동
+  description: Switch 17 세번째 버튼(light.cafe_switch_17_plugswitch)과 cafe 플러그(switch.geosil_plug_6)를
+    양방향으로 동기화. 한쪽이 바뀌면 다른 쪽이 다를 때만 맞춰 줌(상태가 같으면 동작 안 해서 루프 없음). unavailable에서 복귀할
+    때는 동기화하지 않음.
+  triggers:
+  - entity_id: light.cafe_switch_17_plugswitch
+    from:
+    - 'on'
+    - 'off'
+    id: button
+    to:
+    - 'on'
+    - 'off'
+    trigger: state
+  - entity_id: switch.geosil_plug_6
+    from:
+    - 'on'
+    - 'off'
+    id: plug
+    to:
+    - 'on'
+    - 'off'
+    trigger: state
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: button
+      - condition: state
+        entity_id: light.cafe_switch_17_plugswitch
+        state: 'on'
+      - condition: state
+        entity_id: switch.geosil_plug_6
+        state: 'off'
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.geosil_plug_6
+    - conditions:
+      - condition: trigger
+        id: button
+      - condition: state
+        entity_id: light.cafe_switch_17_plugswitch
+        state: 'off'
+      - condition: state
+        entity_id: switch.geosil_plug_6
+        state: 'on'
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.geosil_plug_6
+    - conditions:
+      - condition: trigger
+        id: plug
+      - condition: state
+        entity_id: switch.geosil_plug_6
+        state: 'on'
+      - condition: state
+        entity_id: light.cafe_switch_17_plugswitch
+        state: 'off'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.cafe_switch_17_plugswitch
+    - conditions:
+      - condition: trigger
+        id: plug
+      - condition: state
+        entity_id: switch.geosil_plug_6
+        state: 'off'
+      - condition: state
+        entity_id: light.cafe_switch_17_plugswitch
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.cafe_switch_17_plugswitch
+  max: 4
+  mode: queued

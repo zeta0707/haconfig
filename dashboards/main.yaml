@@ -2816,6 +2816,28 @@ views:
                           border-radius: 16px;
                           padding: 12px;
                         }
+                  - type: custom:mushroom-template-card
+                    entity: sensor.seutigceongsogi_current_status
+                    primary: 스틱청소기
+                    secondary: '{{ state_translated(''sensor.seutigceongsogi_current_status'')
+                      }} · 배터리 {{ states(''sensor.seutigceongsogi_battery'') }}%'
+                    multiline_secondary: true
+                    icon: mdi:vacuum
+                    icon_color: '{{ ''blue'' if is_state(''sensor.seutigceongsogi_current_status'',
+                      ''working'') else (''orange'' if is_state(''sensor.seutigceongsogi_current_status'',
+                      ''charging'') else ''grey'') }}'
+                    layout: horizontal
+                    tap_action:
+                      action: more-info
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
                 grid_options:
                   columns: 12
                   rows: auto
@@ -2924,9 +2946,9 @@ views:
                   - circle_bg: '#b3e5fc'
                   - icon_color: '#0277bd'
                   - button_height: 34px
-                  - b1_entity: light.setagsil_switch_18_jomyeong_1
+                  - b1_entity: light.setagsil_switch_18_jomyeong_2
                   - b1_name: 메인등
-                  - b2_entity: light.setagsil_switch_18_jomyeong_2
+                  - b2_entity: light.setagsil_switch_18_jomyeong_1
                   - b2_name: 비움
                   - b3_entity: none
                   - b3_name: none
@@ -2962,6 +2984,30 @@ views:
                     icon: mdi:washing-machine
                     icon_color: '{{ ''grey'' if is_state(''sensor.setaggi_current_status'',
                       ''power_off'') else ''blue'' }}'
+                    layout: horizontal
+                    tap_action:
+                      action: more-info
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                          padding: 12px;
+                        }
+                  - type: custom:mushroom-template-card
+                    entity: sensor.geonjogi_current_status
+                    primary: 건조기
+                    secondary: '{{ state_translated(''sensor.geonjogi_current_status'')
+                      }}{% set r = states(''sensor.geonjogi_remaining_time'') %}{%
+                      if r not in [''unknown'',''unavailable'',''none'',''''] %}{%
+                      set m = ((as_timestamp(r) - now().timestamp()) / 60) | round(0)
+                      | int %}{% if m > 0 %} · {{ m }}분 남음{% endif %}{% endif %}'
+                    multiline_secondary: true
+                    icon: mdi:tumble-dryer
+                    icon_color: '{{ ''grey'' if is_state(''sensor.geonjogi_current_status'',
+                      ''power_off'') else ''orange'' }}'
                     layout: horizontal
                     tap_action:
                       action: more-info
@@ -3091,6 +3137,39 @@ views:
                 grid_options:
                   columns: 12
                   rows: auto
+              - type: custom:gap-card
+                height: 5px
+                grid_options:
+                  columns: 12
+                  rows: auto
+              - type: custom:layout-card
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: 1fr 1fr
+                  grid-gap: 12px
+                  margin: '0'
+                  padding: '0'
+                  mediaquery:
+                    '(max-width: 600px)':
+                      grid-template-columns: 1fr
+                grid_options:
+                  columns: 12
+                  rows: auto
+                cards:
+                  - type: tile
+                    entity: sensor.gongbubang_soil_sensor_1_soil_moisture
+                    name: 알로에 토양 수분
+                    icon: mdi:sprout
+                    vertical: true
+                    state_content: state
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background-color: var(--gray100);
+                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
+                          border: 1px solid rgba(255,255,255,0.1);
+                          border-radius: 16px;
+                        }
           - type: custom:bubble-card
             card_type: pop-up
             hash: '#jiharoom'
@@ -3231,11 +3310,11 @@ views:
                   - humidity_entity: sensor.cafe_zb_temp_sensor_humidity
                   - boiler_entity: none
                   - climate_entity: none
-                  - fan_entity: fan.cafe_silringpaen
+                  - fan_entity: none
                   - door_entity: binary_sensor.cafe_door_sensor_2_mun
                   - presence_a: binary_sensor.cafe_motion_sensor_3_jaesilgamji
                   - presence_b: none
-                  - fan_switch: light.cafe_switch_17_fanswitch
+                  - fan_switch: none
                   - climate_switch: light.cafe_switch_17_eeswitch
               - type: custom:gap-card
                 height: 5px
@@ -3254,8 +3333,8 @@ views:
                   - b1_name: 좌측등
                   - b2_entity: light.cafe_switch_17_jomyeong_2
                   - b2_name: 우측등
-                  - b3_entity: light.cafe_switch_17_fanswitch
-                  - b3_name: 선풍기
+                  - b3_entity: light.cafe_switch_17_plugswitch
+                  - b3_name: 우측방전원
                   - b4_entity: light.cafe_switch_17_eeswitch
                   - b4_name: 에어컨
                   - b5_entity: none
@@ -3636,8 +3715,11 @@ views:
                         device_class: outlet
                       state: 'on'
                     - entity_id: sensor.setaggi_current_status
+                    - entity_id: sensor.geonjogi_current_status
                   exclude:
                     - entity_id: sensor.setaggi_current_status
+                      state: power_off
+                    - entity_id: sensor.geonjogi_current_status
                       state: power_off
                 sort:
                   method: friendly_name
@@ -3656,6 +3738,8 @@ views:
                         device_class: outlet
                       state: 'off'
                     - entity_id: sensor.setaggi_current_status
+                      state: power_off
+                    - entity_id: sensor.geonjogi_current_status
                       state: power_off
                 sort:
                   method: friendly_name
@@ -6180,7 +6264,7 @@ views:
                       if (low.length === 0) {
                         return `<div style="display:flex;align-items:center;gap:8px;color:#00C853;font-size:15px;font-weight:600;">
                                   <ha-icon icon="mdi:check-circle" style="--mdc-icon-size:20px;"></ha-icon>
-                                  모든 센서 정상
+                                  부족한 배터리 없음
                                 </div>`;
                       }
                       const rows = low.map(e => `
@@ -6194,7 +6278,7 @@ views:
                   columns: 12
                   rows: auto
               - type: custom:button-card
-                name: 배터리 레벨
+                name: 배터리 주의 (50% 미만)
                 show_state: false
                 show_icon: false
                 template: []
@@ -6228,10 +6312,11 @@ views:
                         .filter(e => e.entity_id.startsWith('sensor.') &&
                                      e.attributes.device_class === 'battery' &&
                                      !excluded.includes(e.entity_id))
+                        .filter(e => { const v = parseFloat(e.state); return isNaN(v) || v < 50; })
                         .sort((a, b) => (parseFloat(a.state) || 0) - (parseFloat(b.state) || 0));
 
                       if (list.length === 0) {
-                        return `<div style="color:#888;font-size:15px;">등록된 배터리 센서 없음</div>`;
+                        return `<div style="color:#888;font-size:15px;">주의할 배터리 없음</div>`;
                       }
 
                       const rows = list.map(e => {
@@ -6243,7 +6328,7 @@ views:
                               <ha-icon icon="mdi:battery" style="--mdc-icon-size:22px;color:${color};"></ha-icon>
                               <span style="font-size:15px;color:black;">${place(e)}</span>
                             </div>
-                            <span style="font-size:16px;font-weight:700;color:${color};">${val.toFixed(0)}%</span>
+                            <span style="font-size:16px;font-weight:700;color:${color};">${isNaN(parseFloat(e.state)) ? e.state : val.toFixed(0) + '%'}</span>
                           </div>`;
                       }).join('');
 
@@ -8403,32 +8488,6 @@ views:
                         mushroom-shape-icon {
                           --icon-color: {{ '#4CAF50' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
                           --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                        }
-                  - type: custom:mushroom-entity-card
-                    entity: light.cafe_switch_17_fanswitch
-                    name: cafe 실링팬
-                    icon: mdi:ceiling-fan
-                    icon_color: blue
-                    tap_action:
-                      action: toggle
-                    hold_action:
-                      action: more-info
-                    fill_container: false
-                    grid_options:
-                      columns: 6
-                      rows: 1
-                    card_mod:
-                      style: |
-                        ha-card {
-                          background-color: var(--gray100);
-                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                          border: 1px solid rgba(255,255,255,0.1);
-                          border-radius: 16px;
-                          padding: 12px;
-                        }
-                        mushroom-shape-icon {
-                          --icon-color: {{ '#4CAF50' if is_state('fan.cafe_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.cafe_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
                         }
                   - type: custom:mushroom-fan-card
                     entity: fan.seojae_silringpaen
