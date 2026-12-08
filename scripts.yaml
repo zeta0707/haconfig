@@ -96,7 +96,7 @@ night_mode_2f:
   - alias: cafe 플러그(Plug 6) 끄기
     action: switch.turn_off
     target:
-      entity_id: switch.geosil_plug_6
+      entity_id: switch.cafe_plug_6
 robot_cheongso_seontaeg_bang:
   alias: 로봇청소기 선택한 방 청소
   description: '청소기 팝업 구역 탭에서 켜 둔 방(input_boolean.ceongso_*)만 로보락 segment 청소. ''전체''가
@@ -175,7 +175,7 @@ away_mode_2f:
   - alias: cafe 플러그(Plug 6) 끄기
     action: switch.turn_off
     target:
-      entity_id: switch.geosil_plug_6
+      entity_id: switch.cafe_plug_6
 away_mode_all:
   alias: 전체 외출
   description: 1층+2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지

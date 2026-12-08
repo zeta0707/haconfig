@@ -2338,7 +2338,7 @@ views:
                   - b3_entity: switch.1ceungbogdo_switch_3_jomyeong_3
                   - b3_name: 비움
                   - b4_entity: switch.1ceungbogdo_switch_3_allswitch
-                  - b4_name: 외출복귀
+                  - b4_name: 외출
                   - b5_entity: none
                   - b5_name: none
                   - b6_entity: none
@@ -2358,8 +2358,8 @@ views:
                   - button_height: 34px
                   - b1_entity: light.1ceungbogdo_switch_19_jomyeong_1
                   - b1_name: 2층복도
-                  - b2_entity: light.1ceungbogdo_switch_19_jomyeong_2
-                  - b2_name: 비움
+                  - b2_entity: light.1ceungbogdo_switch_19_allswitch
+                  - b2_name: 외출
                   - b3_entity: none
                   - b3_name: none
                   - b4_entity: none
@@ -3333,7 +3333,7 @@ views:
                   - b1_name: 좌측등
                   - b2_entity: light.cafe_switch_17_jomyeong_2
                   - b2_name: 우측등
-                  - b3_entity: light.cafe_switch_17_plugswitch
+                  - b3_entity: light.cafe_switch_17_outlet
                   - b3_name: 우측방전원
                   - b4_entity: light.cafe_switch_17_eeswitch
                   - b4_name: 에어컨

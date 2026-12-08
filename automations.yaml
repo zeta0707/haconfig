@@ -908,7 +908,7 @@
     svc: '{{ ''turn_on'' if trigger.id == ''on'' else ''turn_off'' }}'
 - id: '1795947389887'
   alias: 주방 버튼 리모컨
-  description: 주방 Switch 2 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=식탁등, 길게 누르기=에어컨 전원
+  description: 주방 Switch 2 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=식탁등+홈바등, 길게 누르기=에어컨 전원
   triggers:
   - trigger: state
     entity_id: event.jubang_button_6_beoteun_1
@@ -938,7 +938,9 @@
       sequence:
       - action: light.{{ svc }}
         target:
-          entity_id: light.jubang_switch_2_jomyeong_3
+          entity_id:
+          - light.jubang_switch_2_jomyeong_3
+          - light.jubang_switch_2_jomyeong_2
     - conditions:
       - condition: template
         value_template: '{{ ev == ''long_press'' }}'
@@ -1123,11 +1125,11 @@
   mode: single
 - id: cafe_beoteun_3_plug_yeondong
   alias: cafe 우측방 전원 버튼 ↔ Plug 6 연동
-  description: Switch 17 세번째 버튼(light.cafe_switch_17_plugswitch)과 cafe 플러그(switch.geosil_plug_6)를
+  description: Switch 17 세번째 버튼(light.cafe_switch_17_outlet)과 cafe 플러그(switch.cafe_plug_6)를
     양방향으로 동기화. 한쪽이 바뀌면 다른 쪽이 다를 때만 맞춰 줌(상태가 같으면 동작 안 해서 루프 없음). unavailable에서 복귀할
     때는 동기화하지 않음.
   triggers:
-  - entity_id: light.cafe_switch_17_plugswitch
+  - entity_id: light.cafe_switch_17_outlet
     from:
     - 'on'
     - 'off'
@@ -1136,7 +1138,7 @@
     - 'on'
     - 'off'
     trigger: state
-  - entity_id: switch.geosil_plug_6
+  - entity_id: switch.cafe_plug_6
     from:
     - 'on'
     - 'off'
@@ -1152,53 +1154,133 @@
       - condition: trigger
         id: button
       - condition: state
-        entity_id: light.cafe_switch_17_plugswitch
+        entity_id: light.cafe_switch_17_outlet
         state: 'on'
       - condition: state
-        entity_id: switch.geosil_plug_6
+        entity_id: switch.cafe_plug_6
         state: 'off'
       sequence:
       - action: switch.turn_on
         target:
-          entity_id: switch.geosil_plug_6
+          entity_id: switch.cafe_plug_6
     - conditions:
       - condition: trigger
         id: button
       - condition: state
-        entity_id: light.cafe_switch_17_plugswitch
+        entity_id: light.cafe_switch_17_outlet
         state: 'off'
       - condition: state
-        entity_id: switch.geosil_plug_6
+        entity_id: switch.cafe_plug_6
         state: 'on'
       sequence:
       - action: switch.turn_off
         target:
-          entity_id: switch.geosil_plug_6
+          entity_id: switch.cafe_plug_6
     - conditions:
       - condition: trigger
         id: plug
       - condition: state
-        entity_id: switch.geosil_plug_6
+        entity_id: switch.cafe_plug_6
         state: 'on'
       - condition: state
-        entity_id: light.cafe_switch_17_plugswitch
+        entity_id: light.cafe_switch_17_outlet
         state: 'off'
       sequence:
       - action: light.turn_on
         target:
-          entity_id: light.cafe_switch_17_plugswitch
+          entity_id: light.cafe_switch_17_outlet
     - conditions:
       - condition: trigger
         id: plug
       - condition: state
-        entity_id: switch.geosil_plug_6
+        entity_id: switch.cafe_plug_6
         state: 'off'
       - condition: state
-        entity_id: light.cafe_switch_17_plugswitch
+        entity_id: light.cafe_switch_17_outlet
         state: 'on'
       sequence:
       - action: light.turn_off
         target:
-          entity_id: light.cafe_switch_17_plugswitch
+          entity_id: light.cafe_switch_17_outlet
   max: 4
+  mode: queued
+- id: '1796722423151'
+  alias: 계단 스위치 외출 버튼 연동
+  description: 계단 스위치(1층 Switch 19) 아래 버튼(외출, _allswitch). 직접 눌러 끄면 '2층 외출' 실행. 켜기에는
+    기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 외출이 되게 함(1층 취침·전체 외출 등 스크립트·자동화가 끈 경우는 외출
+    실행 안 함).
+  triggers:
+  - trigger: state
+    entity_id: light.1ceungbogdo_switch_19_allswitch
+    from: 'on'
+    to: 'off'
+    id: pressed_off
+  - trigger: state
+    entity_id: light.1ceungbogdo_switch_19_allswitch
+    to: 'off'
+    for:
+      seconds: 5
+    id: rearm
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: pressed_off
+      - condition: template
+        value_template: '{{ trigger.to_state.context.parent_id is none }}'
+        alias: 직접 누른 경우만 (스크립트·자동화가 끈 경우 제외)
+      sequence:
+      - action: script.turn_on
+        alias: 2층 외출 실행
+        target:
+          entity_id: script.away_mode_2f
+    - conditions:
+      - condition: trigger
+        id: rearm
+      sequence:
+      - action: light.turn_on
+        alias: 외출 버튼 다시 켜기(대기 상태)
+        target:
+          entity_id: light.1ceungbogdo_switch_19_allswitch
+  mode: queued
+- id: '1796722651154'
+  alias: 현관 스위치 외출 버튼 연동
+  description: 현관 스위치(1층복도 Switch 3) 가장 아래 버튼(외출, _allswitch). 직접 눌러 끄면 '전체 외출'(1층+2층)
+    실행. 켜기에는 기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 외출이 되게 함(스크립트·자동화가 끈 경우는 외출 실행
+    안 함).
+  triggers:
+  - trigger: state
+    entity_id: switch.1ceungbogdo_switch_3_allswitch
+    from: 'on'
+    to: 'off'
+    id: pressed_off
+  - trigger: state
+    entity_id: switch.1ceungbogdo_switch_3_allswitch
+    to: 'off'
+    for:
+      seconds: 5
+    id: rearm
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: pressed_off
+      - condition: template
+        value_template: '{{ trigger.to_state.context.parent_id is none }}'
+        alias: 직접 누른 경우만 (스크립트·자동화가 끈 경우 제외)
+      sequence:
+      - action: script.turn_on
+        alias: 전체 외출(1층+2층) 실행
+        target:
+          entity_id: script.away_mode_all
+    - conditions:
+      - condition: trigger
+        id: rearm
+      sequence:
+      - action: switch.turn_on
+        alias: 외출 버튼 다시 켜기(대기 상태)
+        target:
+          entity_id: switch.1ceungbogdo_switch_3_allswitch
   mode: queued
