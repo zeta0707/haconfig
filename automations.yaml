@@ -818,7 +818,7 @@
   mode: queued
 - id: '1795938027562'
   alias: 안방 버튼 리모컨
-  description: 안방 Switch 11 연동. 버튼1=켜기, 버튼2=끄기. 클릭=메인등, 더블클릭=실링팬 전원, 길게 누르기=에어컨 전원
+  description: 안방 Switch 11 연동. 버튼1=켜기, 버튼2=끄기. 클릭=간접등, 더블클릭=실링팬 전원, 길게 누르기=에어컨 전원
   triggers:
   - trigger: state
     entity_id: event.anbang_button_3_beoteun_1
@@ -841,7 +841,7 @@
       sequence:
       - action: light.{{ svc }}
         target:
-          entity_id: light.anbang_switch_11_jomyeong_1
+          entity_id: light.anbang_switch_11_jomyeong_2
     - conditions:
       - condition: template
         value_template: '{{ ev == ''multi_press_2'' }}'
@@ -1100,10 +1100,11 @@
   max_exceeded: silent
 - id: aloe_mulju_gi_allim
   alias: 알로에 물주기 알림
-  description: 공부방 알로에베라 화분 토양 수분이 경고값(number.gongbubang_soil_sensor_1_soil_warning)
-    아래로 내려가면 폰으로 알림. 낮 8~22시에만 보내고, 계속 건조하면 매일 오전 9시에 다시 알림.
+  description: 공부방 알로에베라(선인장류) 화분 토양 수분이 5% 이하가 되면 폰으로 알림(센서 값이 정수라 below 6). 낮 8~22시에만
+    보내고, 계속 건조하면 매일 오전 9시에 다시 알림. 센서 자체 경고값(number.gongbubang_soil_sensor_1_soil_warning)도
+    5%로 맞춰 둠.
   triggers:
-  - below: number.gongbubang_soil_sensor_1_soil_warning
+  - below: 6
     entity_id: sensor.gongbubang_soil_sensor_1_soil_moisture
     trigger: numeric_state
   - at: 09:00:00
@@ -1112,15 +1113,14 @@
   - after: 08:00:00
     before: '22:00:00'
     condition: time
-  - below: number.gongbubang_soil_sensor_1_soil_warning
+  - below: 6
     condition: numeric_state
     entity_id: sensor.gongbubang_soil_sensor_1_soil_moisture
   actions:
   - action: notify.mobile_app_sm_s942n
     data:
       message: 공부방 알로에 토양 수분 {{ states('sensor.gongbubang_soil_sensor_1_soil_moisture')
-        }}% (기준 {{ states('number.gongbubang_soil_sensor_1_soil_warning') | int(0)
-        }}%). 물을 주세요.
+        }}% (기준 5% 이하). 물을 주세요.
       title: 알로에베라 물 줄 시간
   mode: single
 - id: cafe_beoteun_3_plug_yeondong
@@ -1206,17 +1206,17 @@
   mode: queued
 - id: '1796722423151'
   alias: 계단 스위치 외출 버튼 연동
-  description: 계단 스위치(1층 Switch 19) 아래 버튼(외출, _allswitch). 직접 눌러 끄면 '2층 외출' 실행. 켜기에는
-    기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 외출이 되게 함(1층 취침·전체 외출 등 스크립트·자동화가 끈 경우는 외출
-    실행 안 함).
+  description: 계단 스위치(1층 Switch 19) 아래 버튼(외출, _exit). 직접 눌러 끄면 '2층 외출' 실행. 켜기에는 기능
+    없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 외출이 되게 함(1층 취침·전체 외출 등 스크립트·자동화가 끈 경우는 외출 실행
+    안 함).
   triggers:
   - trigger: state
-    entity_id: light.1ceungbogdo_switch_19_allswitch
+    entity_id: light.1ceungbogdo_switch_19_exit
     from: 'on'
     to: 'off'
     id: pressed_off
   - trigger: state
-    entity_id: light.1ceungbogdo_switch_19_allswitch
+    entity_id: light.1ceungbogdo_switch_19_exit
     to: 'off'
     for:
       seconds: 5
@@ -1242,21 +1242,21 @@
       - action: light.turn_on
         alias: 외출 버튼 다시 켜기(대기 상태)
         target:
-          entity_id: light.1ceungbogdo_switch_19_allswitch
+          entity_id: light.1ceungbogdo_switch_19_exit
   mode: queued
 - id: '1796722651154'
   alias: 현관 스위치 외출 버튼 연동
-  description: 현관 스위치(1층복도 Switch 3) 가장 아래 버튼(외출, _allswitch). 직접 눌러 끄면 '전체 외출'(1층+2층)
+  description: 현관 스위치(1층복도 Switch 3) 가장 아래 버튼(외출, _exit). 직접 눌러 끄면 '전체 외출'(1층+2층)
     실행. 켜기에는 기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 외출이 되게 함(스크립트·자동화가 끈 경우는 외출 실행
     안 함).
   triggers:
   - trigger: state
-    entity_id: switch.1ceungbogdo_switch_3_allswitch
+    entity_id: switch.1ceungbogdo_switch_3_exit
     from: 'on'
     to: 'off'
     id: pressed_off
   - trigger: state
-    entity_id: switch.1ceungbogdo_switch_3_allswitch
+    entity_id: switch.1ceungbogdo_switch_3_exit
     to: 'off'
     for:
       seconds: 5
@@ -1282,5 +1282,96 @@
       - action: switch.turn_on
         alias: 외출 버튼 다시 켜기(대기 상태)
         target:
-          entity_id: switch.1ceungbogdo_switch_3_allswitch
+          entity_id: switch.1ceungbogdo_switch_3_exit
   mode: queued
+- id: '1796724776759'
+  alias: 식기세척기 완료 알림
+  description: 식기세척기(SmartThings) 장치 상태가 run → stop이 되면 내 폰(sm_s942n)으로 완료 알림. 일시정지(pause)
+    후 취소한 경우는 알리지 않음. 동작 중 취소(run → stop)는 완료와 구분되지 않아 같이 알림.
+  triggers:
+  - trigger: state
+    entity_id: sensor.jubang_siggiseceoggi_machine_state
+    from: run
+    to: stop
+  conditions: []
+  actions:
+  - action: notify.mobile_app_sm_s942n
+    data:
+      title: "\U0001F37D️ 식기세척기 완료"
+      message: '식기세척이 끝났습니다. (코스: {{ states(''select.jubang_siggiseceoggi_cycle'')
+        }})'
+      data:
+        tag: dishwasher_done
+        channel: 가전 알림
+    continue_on_error: true
+  mode: single
+- id: '1796771385053'
+  alias: 2층복도 취침 버튼 연동
+  description: 2층복도 Switch 13·15의 zzz 버튼(_sleep). 직접 눌러 끄면 '2층 취침'(script.night_mode_2f)
+    실행. 켜기에는 기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 취침이 되게 함(스크립트·자동화가 끈 경우는 취침 실행
+    안 함). 외출 버튼(_exit) 자동화와 같은 방식.
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.2ceungbogdo_switch_13_sleep
+    - light.2ceungbogdo_switch_15_sleep
+    from: 'on'
+    to: 'off'
+    id: pressed_off
+  - trigger: state
+    entity_id:
+    - light.2ceungbogdo_switch_13_sleep
+    - light.2ceungbogdo_switch_15_sleep
+    to: 'off'
+    for:
+      seconds: 5
+    id: rearm
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: pressed_off
+      - condition: template
+        value_template: '{{ trigger.to_state.context.parent_id is none }}'
+        alias: 직접 누른 경우만 (스크립트·자동화가 끈 경우 제외)
+      sequence:
+      - action: script.turn_on
+        alias: 2층 취침 실행
+        target:
+          entity_id: script.night_mode_2f
+    - conditions:
+      - condition: trigger
+        id: rearm
+      sequence:
+      - action: light.turn_on
+        alias: 눌린 zzz 버튼 다시 켜기(대기 상태)
+        target:
+          entity_id: '{{ trigger.entity_id }}'
+  mode: parallel
+  max: 10
+- id: '1796984857522'
+  alias: 공부방 자동 조명 켜기
+  description: 문 열림(door_sensor 1) 또는 움직임 감지(motion_sensor 2) 시 메인등·보조등이 모두 꺼져 있으면
+    메인등을 켬. 켜기 전용(자동 끄기 없음). 센서는 2026-12-11 안방화장실에서 옮겨 옴.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.gongbubang_door_sensor_1_mun
+    from: 'off'
+    to: 'on'
+  - trigger: state
+    entity_id: binary_sensor.gongbubang_motion_sensor_2_jaesilgamji
+    from: 'off'
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id:
+    - switch.gongbubang_switch_6_jomyeong_1
+    - switch.gongbubang_switch_6_jomyeong_2
+    state: 'off'
+  actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.gongbubang_switch_6_jomyeong_1
+  mode: single
+  max_exceeded: silent

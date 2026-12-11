@@ -54,35 +54,38 @@ control_room_lights:
   mode: parallel
 night_mode_1f:
   alias: 1층 취침
-  description: 1층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch 채널은
-    제외)
+  description: 1층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch,
+    외출 버튼 _exit, 취침 버튼 _sleep 채널은 제외)
   icon: mdi:sleep
   mode: single
   sequence:
-  - alias: 1층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
+  - alias: 1층 light 끄기 (eeswitch/fanswitch/outlet/allswitch/exit/sleep 제외)
     action: light.turn_off
     target:
       entity_id: '{{ floor_entities(''1ceung'') | select(''match'', ''light\.'') |
-        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch)$'') | list }}'
+        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch|exit|sleep)$'')
+        | list }}'
   - alias: 1층복도 현관 스위치(스위치 도메인) 조명 끄기
     action: switch.turn_off
     target:
       entity_id:
       - switch.1ceungbogdo_switch_3_jomyeong_1
       - switch.1ceungbogdo_switch_3_jomyeong_2
-      - switch.1ceungbogdo_switch_3_jomyeong_3
+      - switch.1ceungbogdo_switch_3_none
 night_mode_2f:
   alias: 2층 취침
-  description: 2층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch 채널은
-    제외). 계단 스위치(1층 Switch 19) 2층복도 버튼도 함께 끔. cafe 플러그(Plug 6)도 끔.
+  description: 2층 조명 끄기 (에어컨 _eeswitch, 팬 _fanswitch, 콘센트 _outlet, 전체 _allswitch,
+    외출 버튼 _exit, 취침 버튼 _sleep 채널은 제외). 계단 스위치(1층 Switch 19) 2층복도 버튼도 함께 끔. cafe 플러그(Plug
+    6)도 끔.
   icon: mdi:sleep
   mode: single
   sequence:
   - action: light.turn_off
-    alias: 2층 light 끄기 (eeswitch/fanswitch/outlet/allswitch 제외)
+    alias: 2층 light 끄기 (eeswitch/fanswitch/outlet/allswitch/exit/sleep 제외)
     target:
       entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
-        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch)$'') | list }}'
+        reject(''search'', ''_(eeswitch|fanswitch|outlet|allswitch|exit|sleep)$'')
+        | list }}'
   - action: switch.turn_off
     alias: 공부방 스위치(스위치 도메인) 조명 끄기
     target:
@@ -150,16 +153,16 @@ robot_cheongso_seontaeg_bang:
       ''on'') %}{% set ns.s = ns.s + [i] %}{% endfor %}{{ ns.s }}'
 away_mode_2f:
   alias: 2층 외출
-  description: 2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외하나 cafe 플러그는
-    포함. 난방은 건드리지 않음). 계단 스위치(1층 Switch 19) 2층복도 버튼도 함께 끔. cafe 플러그(Plug 6)도 끔.
+  description: 2층 조명·실링팬·에어컨·콘센트(_outlet)·난방 끄기 (_allswitch, 외출 버튼 _exit, 취침 버튼 _sleep
+    제외). 계단 스위치(1층 Switch 19) 2층복도 버튼, cafe 플러그(Plug 6)도 끔.
   icon: mdi:door-closed-lock
   mode: single
   sequence:
   - action: light.turn_off
-    alias: 2층 light 끄기 (outlet/allswitch 제외)
+    alias: 2층 light 끄기 (allswitch/exit/sleep 제외)
     target:
       entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''light\.'') |
-        reject(''search'', ''_(outlet|allswitch)$'') | list }}'
+        reject(''search'', ''_(allswitch|exit|sleep)$'') | list }}'
   - action: switch.turn_off
     alias: 공부방 스위치(스위치 도메인) 끄기
     target:
@@ -176,24 +179,36 @@ away_mode_2f:
     action: switch.turn_off
     target:
       entity_id: switch.cafe_plug_6
+  - alias: 2층 난방 끄기
+    action: climate.turn_off
+    continue_on_error: true
+    target:
+      entity_id: '{{ floor_entities(''2ceung'') | select(''match'', ''climate\..*_nanbang$'')
+        | list }}'
 away_mode_all:
   alias: 전체 외출
-  description: 1층+2층 조명·실링팬·에어컨 스위치 끄기 (콘센트 _outlet, 전체 _allswitch, 플러그 제외. 난방은 건드리지
-    않음)
+  description: 1층+2층 조명·실링팬·에어컨·콘센트(_outlet)·난방 끄기 (_allswitch, 외출 버튼 _exit, 취침 버튼
+    _sleep 제외).
   icon: mdi:door-closed-lock
   mode: single
   sequence:
-  - alias: 1층 light 끄기 (outlet/allswitch 제외)
+  - alias: 1층 light 끄기 (allswitch/exit/sleep 제외)
     action: light.turn_off
     target:
       entity_id: '{{ floor_entities(''1ceung'') | select(''match'', ''light\.'') |
-        reject(''search'', ''_(outlet|allswitch)$'') | list }}'
+        reject(''search'', ''_(allswitch|exit|sleep)$'') | list }}'
   - alias: 1층복도 현관 스위치(스위치 도메인) 조명 끄기
     action: switch.turn_off
     target:
       entity_id:
       - switch.1ceungbogdo_switch_3_jomyeong_1
       - switch.1ceungbogdo_switch_3_jomyeong_2
-      - switch.1ceungbogdo_switch_3_jomyeong_3
+      - switch.1ceungbogdo_switch_3_none
+  - alias: 1층 난방 끄기
+    action: climate.turn_off
+    continue_on_error: true
+    target:
+      entity_id: '{{ floor_entities(''1ceung'') | select(''match'', ''climate\..*_nanbang$'')
+        | list }}'
   - alias: 2층 외출
     action: script.away_mode_2f

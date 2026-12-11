@@ -36,7 +36,7 @@ Lovelace storage 모드로 관리되며, 메인 뷰 하나(`sections`)에 방별
 - **방별 팝업** (1층: 거실, 주방, 안방, 준호방, 나경방, 옷방, 거실화장실, 안방화장실, 1층복도, 창고, 실외기실, 세탁실 / 2층: 공부방, 지하방, cafe, 복층화장실, 2층복도): 각각 `room_switch_panel`(스위치 버튼 패널)과 `room_temp_card`(온습도 그래프 + 난방/에어컨/팬/문/재실 아이콘) decluttering 템플릿을 사용합니다. 온습도계가 없는 방(1층복도, 창고, 실외기실, 세탁실, 2층복도)은 `room_temp_card` 없이 스위치 패널만 보입니다.
 - **팝업 아래쪽 카드**(난방, 에어컨, 커튼, 세탁기 등)는 `custom:layout-card` grid로 묶여 있습니다. PC·패드에서는 한 줄에 두 개(5:7 비율), 화면 폭 600px 이하(핸드폰)에서는 한 줄에 하나씩 가로 전체를 씁니다.
 - 온도 글자는 `clamp(30px, 8vw, 44px)`로 핸드폰에서 작아지고, 습도는 온도의 80% 크기입니다. 온도 그래프는 20°C 아래면 파란색, 20~30°C는 초록색으로 채워집니다.
-- **공용 팝업**: `#aircon`(에어컨), `#heater`(난방), `#fan`(팬) — 전체 방의 `mushroom-climate-card`/`mushroom-fan-card`를 한 화면에 모아 보여줍니다. `#flash`(조명) — 방별 조명 스위치를 한 화면에서 켜고 끌 수 있는 팝업입니다.
+- **공용 팝업**: `#aircon`(에어컨), `#heater`(난방), `#fan`(팬) — 전체 방의 `mushroom-climate-card`/`mushroom-fan-card`를 한 화면에 모아 보여줍니다. `#flash`(조명) — 켜져 있는 등만 방별로 보여줍니다(꺼진 등과 켜진 등이 없는 방은 숨김). 맨 위에 "켜진 조명 N개"와 "전체 끄기", 방마다 방 아이콘(스위치 패널과 같은 아이콘·색)과 "모두 끄기"가 있고, 등을 누르면 꺼집니다. PC·패드(화면 폭 768px 이상)에서는 한 줄에 방 두 개씩, 폰에서는 한 줄에 하나씩 나옵니다. 방별 스위치 패널과 같은 이름을 쓰고, 실링팬·환풍기·에어컨·콘센트·외출·취침 채널은 넣지 않습니다. `#electro`(전원) — 플러그(Plug 3~6), 벽 스위치 콘센트 채널(`_outlet`, 현재 cafe), 세탁기·건조기·식기세척기를 "켜진 제품/꺼진 제품"으로 나눠 보여줍니다. 서로 연동되는 cafe 우측방 전원(`light.cafe_switch_17_outlet`)과 Plug 6은 한 줄("cafe 우측방 전원 + 플러그")로 보여줍니다. Switch 3·6처럼 콘센트로 분류된 조명 스위치는 넣지 않도록 목록을 직접 지정합니다. `#calendar`(캘린더) — 왼쪽 위 날짜를 누르면 열립니다(오른쪽 날씨를 누르면 `#weather`). 구글 캘린더 `calendar.gugeul`("구글", Remote Calendar 통합으로 비공개 iCal 주소를 읽어 와서 보기 전용)과 로컬 캘린더 `calendar.urijib`("우리집"), 한국 공휴일 `calendar.daehanmingug`("대한민국", Holiday 통합 — 설날·추석·대체공휴일 포함)을 함께 월 달력과 이번 주 일정 목록으로 보여줍니다. 가족 기념일(준호 8/7, 지하 6/11, 나경 11/25 생일, 결혼기념일 1/19)은 `calendar.urijib`에 매년 반복 일정으로, 음력 생일(5.21, 2.11)은 양력으로 바꿔 2027~2036년 개별 일정으로 들어 있습니다. 구글 일정은 폰의 구글 캘린더에서 추가하고, 로컬 일정은 달력에서 날짜를 눌러 추가합니다.
 - **decluttering_templates**: `light_slider`, `room_switch_panel`, `room_temp_card`, `room_overview_card` 네 가지가 대시보드 상단에 정의되어 있고, 각 카드는 여기에 `variables`만 바꿔 넣어 재사용합니다.
 
 ## 엔티티 네이밍 규칙
@@ -48,8 +48,11 @@ Lovelace storage 모드로 관리되며, 메인 뷰 하나(`sections`)에 방별
 | 조명 채널 | `_jomyeong_K` | `light.geosil_switch_1_jomyeong_1` |
 | 실링팬·환풍기·선풍기 | `_fanswitch` | `light.anbang_switch_11_fanswitch` |
 | 에어컨 | `_eeswitch` | `light.junhobang_switch_10_eeswitch` |
-| 전체(일괄) 채널 | `_allswitch` | `light.geosilhwajangsil_switch_5_allswitch` |
-| 가전 콘센트(제습기 등) | `_outlet` | `light.osbang_switch_7_outlet` |
+| 전체(일괄) 채널 | `_allswitch` | (현재 사용하는 채널 없음) |
+| 외출 버튼 | `_exit` | `switch.1ceungbogdo_switch_3_exit` |
+| 취침 버튼 (zzz) | `_sleep` | `light.2ceungbogdo_switch_13_sleep` |
+| 안 쓰는 채널 (대시보드 버튼 이름 "비움") | `_none` | `light.setagsil_switch_18_none` |
+| 가전 콘센트(제습기 등) | `_outlet` | `light.cafe_switch_17_outlet` (현재 cafe 하나뿐) |
 
 - `_fanswitch`, `_eeswitch`를 켜고 끄면 방별 "에어컨/실링팬 스위치 연동" 자동화가 실제 `fan.*`, `climate.*`를 따라 켜고 끕니다. 리모컨·스크립트는 기기를 직접 부르지 않고 이 스위치를 토글해서 대시보드 상태와 항상 일치하게 합니다.
 - 공부방(`switch.gongbubang_switch_6_*`)과 현관(`switch.1ceungbogdo_switch_3_*`) 스위치는 `light`가 아니라 `switch` 도메인입니다.
@@ -61,8 +64,8 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 | 입력 | 거실 | 안방 | 준호방 | 주방 |
 |---|---|---|---|---|
-| 클릭 | 메인등 | 메인등 | 메인등 | 메인등 |
-| 더블클릭 | 실링팬 | 실링팬 | 실링팬 | 식탁등 |
+| 클릭 | 메인등 | 간접등 | 메인등 | 메인등 |
+| 더블클릭 | 실링팬 | 실링팬 | 실링팬 | 식탁등+홈바등 |
 | 길게 누르기 | 에어컨 | 에어컨 | 에어컨 | 에어컨 |
 
 | 방 | 자동화 | 버튼 이벤트 엔티티 | 연동 스위치 |
@@ -72,6 +75,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 | 준호방 | `automation.junhobang_beoteun_rimokeon` | `event.junhobang_button_5_beoteun_1/2` | Switch 10 |
 | 주방 | `automation.jubang_beoteun_rimokeon` | `event.jubang_button_6_beoteun_1/2` | Switch 2 |
 
+- 주방 더블클릭은 식탁등(`light.jubang_switch_2_jomyeong_3`)과 홈바등(`_jomyeong_2`)을 함께 켜고 끕니다. 식탁 쪽이 어두워서 두 등을 같이 씁니다.
 - 실링팬·에어컨은 `_fanswitch`/`_eeswitch`를 켜고 끕니다. 에어컨은 연동 자동화가 냉방(cool)으로 켭니다.
 - 트리거는 모두 `to: null`입니다. 이걸 빼면 기기 이름을 바꿀 때 friendly_name 속성 변경에도 트리거가 걸려 마지막 버튼 동작이 다시 실행됩니다(실제로 이름 변경 중 전등이 꺼지고 실링팬이 켜진 적이 있습니다).
 - 이전 상태나 새 상태가 `unavailable`/`unknown`이면 무시해서, 기기가 오프라인이 됐다 돌아올 때 오동작하지 않습니다.
@@ -95,24 +99,58 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 ## 수면·외출 버튼 (대시보드 맨 위 줄)
 
-대시보드 상단 아이콘 줄에 있는 일괄 끄기 버튼입니다. 줄 순서는 `zzz1 · zzz2 · 외출(1+2) · 외출(2) ··· 집 찾기 · 1층 · 2층`입니다. 아이콘 크기는 `clamp()`로 핸드폰에서만 작아지고(약 26px), PC·패드에서는 33px입니다.
+대시보드 상단 아이콘 줄에 있는 일괄 끄기 버튼입니다. 줄 순서는 `zzz1 · zzz2 · 외출(2) · 외출(1+2) ··· 집 찾기 · 1층 · 2층`입니다. 아이콘 크기는 `clamp()`로 핸드폰에서만 작아지고(약 26px), PC·패드에서는 33px입니다.
 
 | 버튼 | 아이콘 | 스크립트 | 끄는 것 |
 |---|---|---|---|
 | zzz1 (1층 취침) | `mdi:sleep` + "1" | `script.night_mode_1f` | 1층 조명 + 현관 스위치(`switch.1ceungbogdo_switch_3_jomyeong_1~3`) |
 | zzz2 (2층 취침) | `mdi:sleep` + "2" | `script.night_mode_2f` | 2층 조명 + 공부방 조명(`switch.gongbubang_switch_6_jomyeong_1/2`) |
-| 외출(1+2) | `mdi:door-closed-lock` + "1+2" | `script.away_mode_all` | 1층 + 2층의 조명·실링팬·환풍기·에어컨 |
-| 외출(2) | `mdi:door-closed-lock` + "2" | `script.away_mode_2f` | 2층(공부방·지하방·cafe·복층화장실·2층복도)의 조명·실링팬·환풍기·에어컨 |
+| 외출(2) | `mdi:door-closed-lock` + "2" | `script.away_mode_2f` | 2층(공부방·지하방·cafe·복층화장실·2층복도)의 조명·실링팬·환풍기·에어컨·콘센트·난방 |
+| 외출(1+2) | `mdi:door-closed-lock` + "1+2" | `script.away_mode_all` | 1층 + 2층의 조명·실링팬·환풍기·에어컨·콘센트·난방 |
 
-| | 조명 | `_fanswitch` (팬) | `_eeswitch` (에어컨) | `_outlet` (콘센트) | `_allswitch` | 난방 |
-|---|---|---|---|---|---|---|
-| 수면 | 끔 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 |
-| 외출 | 끔 | 끔 | 끔 | 그대로 | 그대로 | 그대로 |
+| | 조명 | `_fanswitch` (팬) | `_eeswitch` (에어컨) | `_outlet` (콘센트) | `_allswitch` | `_exit`·`_sleep` (외출·취침 버튼) | 난방 |
+|---|---|---|---|---|---|---|---|
+| 수면 | 끔 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 |
+| 외출 | 끔 | 끔 | 끔 | 끔 | 그대로 | 그대로 | 끔 |
 
 - 대상은 `floor_entities('1ceung' / '2ceung')`로 층별 `light.*`를 모은 뒤 접미어로 걸러냅니다. 방이나 스위치가 늘어나도 층과 영역만 맞게 지정하면 자동으로 포함됩니다.
-- **`_allswitch`는 수면·외출 모두에서 끄지 않습니다.** 스위치 전체 채널(환풍기 포함)을 묶거나 현관 "외출복귀"처럼 특수 기능이 걸린 채널이라, 끄면 의도하지 않은 동작이 생깁니다.
-- **난방은 건드리지 않습니다.** 우리엘 URC02 온도조절기의 "외출" 모드는 SmartThings/HA로 전달되지 않습니다. 그래서 HA에서는 외출 중인 방이 `heat` + 예전 설정온도로 보이고, HA에서 제어하면 외출이 풀려 그 온도로 난방될 수 있습니다. 외출 설정은 우리엘 앱에서 합니다.
+- **`_allswitch`, `_exit`, `_sleep`는 수면·외출 모두에서 끄지 않습니다.** `_allswitch`는 스위치 전체 채널(환풍기 포함)을 묶은 채널이고, `_exit`·`_sleep`는 벽 스위치의 "외출"·"zzz" 버튼이라 끄면 의도하지 않은 동작이 생깁니다(아래 [벽 스위치 외출 버튼](#벽-스위치-외출-버튼) 참고). 안 쓰는 채널(`_none`)은 따로 제외하지 않아 조명과 함께 꺼집니다.
+- **난방은 외출에서만 끕니다.** 층별 `climate.*_nanbang`에 `climate.turn_off`를 보내고, 실패해도 나머지 동작은 계속합니다(`continue_on_error`). 수면에서는 건드리지 않습니다.
+  - 우리엘 URC02의 "외출" 모드는 SmartThings/HA로 전달되지 않습니다. 그래서 우리엘 앱에서 외출로 둔 방도 HA에서 끄면 외출 대신 꺼짐(off)이 됩니다. 외출 모드(동파 방지 온도 유지)가 필요하면 우리엘 앱에서 설정합니다.
 - 전체 외출(`away_mode_all`)은 1층을 끈 뒤 `script.away_mode_2f`를 불러 2층을 끕니다.
+
+### 벽 스위치 외출 버튼
+
+1층복도의 현관 스위치와 계단 스위치에 있는 "외출" 버튼으로도 외출 스크립트를 실행합니다. 두 버튼 모두 `_exit`입니다.
+
+| 버튼 | 엔티티 | 직접 눌러 끄면 | 자동화 |
+|---|---|---|---|
+| 현관 스위치 맨 아래 | `switch.1ceungbogdo_switch_3_exit` | 전체 외출 (`script.away_mode_all`) | `automation.hyeongwan_seuwici_oecul_beoteun_yeondong` |
+| 계단 스위치 아래 | `light.1ceungbogdo_switch_19_exit` | 2층 외출 (`script.away_mode_2f`) | `automation.gyedan_seuwici_oecul_beoteun_yeondong` |
+
+- **끄기에만 기능이 있고, 켜기에는 없습니다.** 버튼이 꺼지고 5초 뒤 자동화가 다시 켜서, 버튼은 늘 켜진 채로 대기합니다. 그래서 언제 눌러도 한 번에 외출이 실행됩니다. 대신 버튼 LED로 외출 중인지는 알 수 없습니다.
+- **직접 누른 경우에만 외출을 실행합니다.** 상태 변경의 `context.parent_id`가 비어 있을 때만 실행하므로, 벽에서 누르거나 대시보드에서 끈 경우는 실행되고, 스크립트나 자동화가 끈 경우는 실행되지 않습니다(5초 뒤 다시 켜지기만 합니다).
+
+### 벽 스위치 취침 버튼
+
+2층복도의 두 스위치에 있는 "zzz" 버튼으로 2층 취침(`script.night_mode_2f`)을 실행합니다. 자동화는 `automation.2ceungbogdo_cwicim_beoteun_yeondong` 하나가 두 버튼을 함께 맡습니다.
+
+| 버튼 | 엔티티 |
+|---|---|
+| 2층복도 스위치 (Switch 13) 3번 | `light.2ceungbogdo_switch_13_sleep` |
+| 2층 발코니 스위치 (Switch 15) 4번 | `light.2ceungbogdo_switch_15_sleep` |
+
+- 외출 버튼과 같은 방식입니다. 직접 눌러 끄면 취침이 실행되고, 5초 뒤 자동화가 버튼을 다시 켜서 대기시킵니다. 스크립트나 자동화가 끈 경우에는 실행하지 않습니다.
+
+## 자동 조명 (문·움직임 센서)
+
+문이 열리거나 움직임이 감지될 때, 그 방의 조명이 모두 꺼져 있으면 조명을 켭니다.
+
+| 방 | 자동화 | 켜는 등 | 시간 제한 | 자동 끄기 |
+|---|---|---|---|---|
+| 거실화장실 | `automation.geosilhwajangsil_jadong_jomyeong_kyeogi` | 메인등 | 없음 | 없음 |
+| 복층화장실 | `automation.bogceunghwajangsil_jaesil_jomyeong` | 22:00~06:00 간접등, 그 외 메인등 | 없음 | 재실 센서 둘 다 10초간 꺼지면 끔 |
+| 공부방 | `automation.gongbubang_jadong_jomyeong_kyeogi` | 메인등(`switch.gongbubang_switch_6_jomyeong_1`) | 없음 | 없음 |
 
 ## 알아두어야 할 함정
 
