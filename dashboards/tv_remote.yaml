@@ -1,0 +1,190 @@
+views:
+  - max_columns: 1
+    path: living
+    sections:
+      - cards:
+          - heading: 거실 U+tv
+            type: heading
+          - entity: remote.geosil_u_tv_uhd3
+            grid_options:
+              columns: full
+            icon_tap_action:
+              action: toggle
+            name: 전원
+            tap_action:
+              action: toggle
+            type: tile
+          - cards:
+              - icon: mdi:arrow-u-left-top
+                name: 뒤로
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: BACK
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:chevron-up
+                name: 위
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: DPAD_UP
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:home
+                name: 홈
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: HOME
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:chevron-left
+                name: 왼쪽
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: DPAD_LEFT
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:checkbox-blank-circle
+                name: 확인
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: DPAD_CENTER
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:chevron-right
+                name: 오른쪽
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: DPAD_RIGHT
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:menu
+                name: 메뉴
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: MENU
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:chevron-down
+                name: 아래
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: DPAD_DOWN
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:play-pause
+                name: 재생/정지
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: MEDIA_PLAY_PAUSE
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:volume-minus
+                name: 볼륨 -
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: VOLUME_DOWN
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:volume-mute
+                name: 음소거
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: MUTE
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:volume-plus
+                name: 볼륨 +
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: VOLUME_UP
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:minus-box
+                name: 채널 -
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: CHANNEL_DOWN
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:television-guide
+                name: 가이드
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: GUIDE
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+              - icon: mdi:plus-box
+                name: 채널 +
+                tap_action:
+                  action: perform-action
+                  data:
+                    command: CHANNEL_UP
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.geosil_u_tv_uhd3
+                type: button
+                icon_height: 28px
+            columns: 3
+            grid_options:
+              columns: full
+            square: false
+            type: grid
+        type: grid
+    title: 거실 TV
+    type: sections

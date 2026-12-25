@@ -1,0 +1,87 @@
+views:
+  - title: 라디오
+    path: radio
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: 셋톱으로 라디오 켜기
+                icon: mdi:television-play
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.settop_radio_play
+                styles:
+                  card:
+                    - height: 64px
+                    - padding: 0 20px
+                    - border-radius: 16px
+                    - background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)'
+                    - border: 1px solid rgba(148,163,184,0.18)
+                    - box-shadow: none
+                  grid:
+                    - grid-template-areas: '"i n"'
+                    - grid-template-columns: 40px 1fr
+                    - grid-template-rows: 1fr
+                  icon:
+                    - width: 26px
+                    - color: '#22d3ee'
+                  name:
+                    - justify-self: start
+                    - padding-left: 8px
+                    - font-size: 16px
+                    - font-weight: '600'
+                    - color: '#e2e8f0'
+                state:
+                  - operator: template
+                    value: '[[[ return states[''script.settop_radio_play''] && states[''script.settop_radio_play''].state
+                      === ''on''; ]]]'
+                    styles:
+                      card:
+                        - border: '1px solid #22d3ee'
+              - type: custom:button-card
+                name: 셋톱 끄기
+                icon: mdi:power
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.settop_radio_stop
+                  confirmation:
+                    text: 셋톱 라디오를 끄고 셋톱 전원도 끌까요?
+                styles:
+                  card:
+                    - height: 64px
+                    - padding: 0 20px
+                    - border-radius: 16px
+                    - background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)'
+                    - border: 1px solid rgba(148,163,184,0.18)
+                    - box-shadow: none
+                  grid:
+                    - grid-template-areas: '"i n"'
+                    - grid-template-columns: 40px 1fr
+                    - grid-template-rows: 1fr
+                  icon:
+                    - width: 26px
+                    - color: '#f87171'
+                  name:
+                    - justify-self: start
+                    - padding-left: 8px
+                    - font-size: 16px
+                    - font-weight: '600'
+                    - color: '#e2e8f0'
+                state:
+                  - operator: template
+                    value: '[[[ return states[''script.settop_radio_stop''] && states[''script.settop_radio_stop''].state
+                      === ''on''; ]]]'
+                    styles:
+                      card:
+                        - border: '1px solid #f87171'
+          - type: iframe
+            url: http://192.168.219.113:3005/
+            allow: autoplay; fullscreen
+            aspect_ratio: 75%
