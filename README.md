@@ -86,7 +86,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 하단 버튼으로 그룹(LED 1~3)을 바꾸고, 그룹마다 이벤트 엔티티 3개를 씁니다(`event.gongbubang_wheel_beoteun_1` ~ `_9`). 방향은 어느 엔티티에서 이벤트가 왔는지로 구분하고, 돌린 칸 수는 `totalNumberOfPressesCounted` 속성으로 들어옵니다.
 
-| 그룹(LED) | 시계방향 | 반시계방향 | 클릭 | 길게 누르기 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;그&#8288;룹&#8288;(&#8288;L&#8288;E&#8288;D&#8288;)&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 시계방향 | 반시계방향 | 클릭 | 길게 누르기 |
 |---|---|---|---|---|
 | 1 조명 (`_1`/`_2`/`_3`) | 메인등+보조등 켜기 | 메인등+보조등 끄기 | 메인등 토글 | 보조등 토글 |
 | 2 실링팬 (`_4`/`_5`/`_6`) | 꺼져 있으면 켜기, 켜져 있으면 속도 올리기 | 속도 내리기(20% 아래로는 안 내림) | 팬 켜기/끄기 | — |
@@ -101,14 +101,14 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 대시보드 상단 아이콘 줄에 있는 일괄 끄기 버튼입니다. 줄 순서는 `zzz1 · zzz2 · 외출(2) · 외출(1+2) ··· 집 찾기 · 1층 · 2층`입니다. 아이콘 크기는 `clamp()`로 핸드폰에서만 작아지고(약 26px), PC·패드에서는 33px입니다.
 
-| 버튼 | 아이콘 | 스크립트 | 끄는 것 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;버&#8288;튼&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 아이콘 | 스크립트 | 끄는 것 |
 |---|---|---|---|
 | zzz1 (1층 취침) | `mdi:sleep` + "1" | `script.night_mode_1f` | 1층 조명 + 현관 스위치(`switch.1ceungbogdo_switch_3_jomyeong_1~3`) |
 | zzz2 (2층 취침) | `mdi:sleep` + "2" | `script.night_mode_2f` | 2층 조명 + 공부방 조명(`switch.gongbubang_switch_6_jomyeong_1/2`) |
 | 외출(2) | `mdi:door-closed-lock` + "2" | `script.away_mode_2f` | 2층(공부방·지하방·cafe·복층화장실·2층복도)의 조명·실링팬·환풍기·에어컨·콘센트·난방 |
 | 외출(1+2) | `mdi:door-closed-lock` + "1+2" | `script.away_mode_all` | 1층 + 2층의 조명·실링팬·환풍기·에어컨·콘센트·난방 |
 
-| | 조명 | `_fanswitch` (팬) | `_eeswitch` (에어컨) | `_outlet` (콘센트) | `_allswitch` | `_exit`·`_sleep` (외출·취침 버튼) | 난방 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 조명 | `_fanswitch` (팬) | `_eeswitch` (에어컨) | `_outlet` (콘센트) | `_allswitch` | `_exit`·`_sleep` (외출·취침 버튼) | 난방 |
 |---|---|---|---|---|---|---|---|
 | 수면 | 끔 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 | 그대로 |
 | 외출 | 끔 | 끔 | 끔 | 끔 | 그대로 | 그대로 | 끔 |
@@ -123,7 +123,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 1층복도의 현관 스위치와 계단 스위치에 있는 "외출" 버튼으로도 외출 스크립트를 실행합니다. 두 버튼 모두 `_exit`입니다.
 
-| 버튼 | 엔티티 | 직접 눌러 끄면 | 자동화 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;버&#8288;튼&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 엔티티 | 직접 눌러 끄면 | 자동화 |
 |---|---|---|---|
 | 현관 스위치 맨 아래 | `switch.1ceungbogdo_switch_3_exit` | 전체 외출 (`script.away_mode_all`) | `automation.hyeongwan_seuwici_oecul_beoteun_yeondong` |
 | 계단 스위치 아래 | `light.1ceungbogdo_switch_19_exit` | 2층 외출 (`script.away_mode_2f`) | `automation.gyedan_seuwici_oecul_beoteun_yeondong` |
@@ -146,7 +146,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 문이 열리거나 움직임이 감지될 때, 그 방의 조명이 모두 꺼져 있으면 조명을 켭니다.
 
-| 방 | 자동화 | 켜는 등 | 시간 제한 | 자동 끄기 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;방&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 자동화 | 켜는 등 | 시간 제한 | 자동 끄기 |
 |---|---|---|---|---|
 | 거실화장실 | `automation.geosilhwajangsil_jadong_jomyeong_kyeogi` | 메인등 | 없음 | 없음 |
 | 복층화장실 | `automation.bogceunghwajangsil_jaesil_jomyeong` | 22:00~06:00 간접등, 그 외 메인등 | 없음 | 재실 센서 둘 다 10초간 꺼지면 끔 |
@@ -165,4 +165,4 @@ HA UI나 API(`ha_config_set_script` 등)로 스크립트/자동화를 한 번이
 
 ## 히스토리
 
-`dashboards/` 안의 날짜가 붙은 파일들(`0814.yaml`, `0826.yaml`, ...)은 각 시점의 대시보드 스냅샷이고, `main.yaml`이 가장 최근 상태입니다. 대시보드를 크게 바꾸기 전에는 `getDashboard.sh`로 현재 상태를 한 번 더 저장해두는 걸 권장합니다.
+대시보드를 크게 바꾸기 전에는 `getDashboard.sh`로 현재 상태를 한 번 더 저장해두는 걸 권장합니다.
