@@ -1,6 +1,6 @@
 # haconfig — Home Assistant 설정 백업
 
-Home Assistant 인스턴스의 설정(`configuration.yaml`, `automations.yaml`, `scripts.yaml`, `scenes.yaml`, 테마, 이미지)과 `dashboard-2nd`("신원아파트") Lovelace 대시보드를 백업·버전관리하기 위한 저장소입니다. 실제 설정은 Home Assistant 본체(`192.168.219.113:8022`)에서 관리되고, 이 저장소는 그 스냅샷을 주기적으로 받아와 git으로 이력을 추적하는 용도입니다.
+Home Assistant 인스턴스의 설정(`configuration.yaml`, `automations.yaml`, `scripts.yaml`, `scenes.yaml`, 테마, 이미지)과 Lovelace 대시보드 4개(신원아파트·라디오·TV 리모컨·Matter 지도)를 백업·버전관리하기 위한 저장소입니다. 실제 설정은 Home Assistant 본체(`192.168.219.113:8022`)에서 관리되고, 이 저장소는 그 스냅샷을 주기적으로 받아와 git으로 이력을 추적하는 용도입니다.
 
 ## 폴더 구조
 
@@ -9,10 +9,10 @@ configuration.yaml     # HA 메인 설정 (SSH 모드로만 받을 수 있음)
 automations.yaml       # 자동화 전체 (API로 재구성)
 scripts.yaml           # 스크립트 전체 (API로 재구성)
 scenes.yaml            # 씬 전체 (API로 재구성)
-dashboards/            # dashboard-2nd 스냅샷들 (main.yaml이 최신)
+dashboards/            # 대시보드: main.yaml(신원아파트), radio.yaml, tv_remote.yaml, matter.yaml
 themes/                # 테마 정의
 www/images/            # 대시보드에서 쓰는 이미지 (floor1.png, floor2.png 등)
-getDashboard.sh        # 대시보드만 받아서 dashboards/main.yaml 생성
+getDashboard.sh        # 대시보드 4개를 받아서 dashboards/*.yaml 생성
 getCode.sh             # configuration/automations/scripts/scenes/themes/images 다운로드 (SSH, 대시보드 제외)
 .agents/skills/        # Claude용 Home Assistant 베스트 프랙티스 스킬 참고 자료
 ```
@@ -23,21 +23,40 @@ getCode.sh             # configuration/automations/scripts/scenes/themes/images 
 
 ```bash
 ./getCode.sh        # configuration/automations/scripts/scenes/themes/www\/images (SSH, 비밀번호 필요)
-./getDashboard.sh   # dashboard-2nd → dashboards/main.yaml (API, 비밀번호 불필요)
+./getDashboard.sh   # 대시보드 4개 → dashboards/*.yaml (API, 비밀번호 불필요)
 ```
 
 - `getCode.sh`는 SSH(scp)로 HA 본체의 원본 파일을 그대로 받아옵니다. 그래서 `automations.yaml`/`scripts.yaml`이 HA가 직접 쓰는 YAML 형식 그대로 유지되어, `git diff`에 실제 변경만 나타납니다. **대시보드(`dashboards/`)는 받지 않습니다.** HA 본체의 `dashboards/` 폴더는 오래된 파일이라 덮어쓰면 최신 `main.yaml`이 옛 내용으로 되돌아갑니다.
-- `getDashboard.sh`는 WebSocket API로 현재 쓰는 `dashboard-2nd`(storage 모드)를 받아 `dashboards/main.yaml`로 변환합니다. 대시보드는 항상 이 스크립트로만 받습니다.
+- `getDashboard.sh`는 WebSocket API로 storage 모드 대시보드를 받아 YAML로 변환합니다. 대시보드는 항상 이 스크립트로만 받습니다. 받는 대시보드는 스크립트 맨 위 `DASHBOARDS` 목록에 있고, 대시보드를 새로 만들면 여기에 한 줄 추가합니다.
+
+  | 대시보드 | url_path | 저장 파일 |
+  |---|---|---|
+  | 신원아파트 | `dashboard-2nd` | `dashboards/main.yaml` |
+  | 라디오 | `dashboard-radio` | `dashboards/radio.yaml` |
+  | TV 리모컨 | `tv-remote` | `dashboards/tv_remote.yaml` |
+  | Matter 지도 | `dashboard-matter` | `dashboards/matter.yaml` |
+
+  하나만 받을 때는 `DASHBOARD_URL_PATH=dashboard-radio ./getDashboard.sh`처럼 지정합니다(`DASHBOARD_ID`, `OUTPUT_FILE`도 함께 바꿀 수 있습니다).
+- `dashboards/Dashboards_20260618.yaml`, `dashboards/dashboard.txt`는 예전 백업으로, 스크립트가 갱신하지 않습니다.
 
 ## 대시보드(dashboard-2nd) 구조
 
 Lovelace storage 모드로 관리되며, 메인 뷰 하나(`sections`)에 방별 `custom:bubble-card` 팝업과 공용 팝업들이 나열되어 있습니다.
 
-- **방별 팝업** (1층: 거실, 주방, 안방, 준호방, 나경방, 옷방, 거실화장실, 안방화장실, 1층복도, 창고, 실외기실, 세탁실 / 2층: 공부방, 지하방, cafe, 복층화장실, 2층복도): 각각 `room_switch_panel`(스위치 버튼 패널)과 `room_temp_card`(온습도 그래프 + 난방/에어컨/팬/문/재실 아이콘) decluttering 템플릿을 사용합니다. 온습도계가 없는 방(1층복도, 창고, 실외기실, 세탁실, 2층복도)은 `room_temp_card` 없이 스위치 패널만 보입니다.
+- **방별 팝업** (1층: 거실, 주방, 안방, 준호방, 나경방, 옷방, 거실화장실, 안방화장실, 1층복도, 창고, 실외기실, 세탁실 / 2층: 공부방, 지하방, cafe, 복층화장실, 2층복도): 각각 `room_switch_panel`(스위치 버튼 패널 + 문·창문 아이콘)과 `room_temp_card`(온습도 그래프 + 난방/에어컨/팬/재실 아이콘) decluttering 템플릿을 사용합니다. 온습도계가 없는 방(1층복도, 창고, 실외기실, 세탁실, 2층복도)은 `room_temp_card` 없이 스위치 패널만 보입니다.
+- **문·창문 아이콘**은 스위치 패널 왼쪽(방 이름 아래)에 있습니다. `room_switch_panel`의 `door_entity`, `window_entity`로 지정하고, 없으면 `none`입니다. 현재 공부방(문+창문), cafe, 복층화장실, 2층복도(발코니 문)에 있습니다.
+- **재실 아이콘**은 `room_temp_card`의 `presence_a`/`presence_b`/`presence_c` 중 하나라도 감지면 켜집니다. 공부방·복층화장실은 PIR+mmWave 두 개, cafe는 PIR 하나와 mmWave 두 개(좌·우), 모두 세 개를 씁니다.
+- **PIR/mmWave 상태 카드**는 공부방·cafe·2층창고·복층화장실 팝업 맨 아래에 있습니다.
 - **팝업 아래쪽 카드**(난방, 에어컨, 커튼, 세탁기 등)는 `custom:layout-card` grid로 묶여 있습니다. PC·패드에서는 한 줄에 두 개(5:7 비율), 화면 폭 600px 이하(핸드폰)에서는 한 줄에 하나씩 가로 전체를 씁니다.
 - 온도 글자는 `clamp(30px, 8vw, 44px)`로 핸드폰에서 작아지고, 습도는 온도의 80% 크기입니다. 온도 그래프는 20°C 아래면 파란색, 20~30°C는 초록색으로 채워집니다.
 - **공용 팝업**: `#aircon`(에어컨), `#heater`(난방), `#fan`(팬) — 전체 방의 `mushroom-climate-card`/`mushroom-fan-card`를 한 화면에 모아 보여줍니다. `#flash`(조명) — 켜져 있는 등만 방별로 보여줍니다(꺼진 등과 켜진 등이 없는 방은 숨김). 맨 위에 "켜진 조명 N개"와 "전체 끄기", 방마다 방 아이콘(스위치 패널과 같은 아이콘·색)과 "모두 끄기"가 있고, 등을 누르면 꺼집니다. PC·패드(화면 폭 768px 이상)에서는 한 줄에 방 두 개씩, 폰에서는 한 줄에 하나씩 나옵니다. 방별 스위치 패널과 같은 이름을 쓰고, 실링팬·환풍기·에어컨·콘센트·외출·취침 채널은 넣지 않습니다. `#electro`(전원) — 플러그(Plug 3~6), 벽 스위치 콘센트 채널(`_outlet`, 현재 cafe), 세탁기·건조기·식기세척기를 "켜진 제품/꺼진 제품"으로 나눠 보여줍니다. 서로 연동되는 cafe 우측방 전원(`light.cafe_switch_17_outlet`)과 Plug 6은 한 줄("cafe 우측방 전원 + 플러그")로 보여줍니다. Switch 3·6처럼 콘센트로 분류된 조명 스위치는 넣지 않도록 목록을 직접 지정합니다. `#calendar`(캘린더) — 왼쪽 위 날짜를 누르면 열립니다(오른쪽 날씨를 누르면 `#weather`). 구글 캘린더 `calendar.gugeul`("구글", Remote Calendar 통합으로 비공개 iCal 주소를 읽어 와서 보기 전용)과 로컬 캘린더 `calendar.urijib`("우리집"), 한국 공휴일 `calendar.daehanmingug`("대한민국", Holiday 통합 — 설날·추석·대체공휴일 포함)을 함께 월 달력과 이번 주 일정 목록으로 보여줍니다. 가족 기념일(준호 8/7, 지하 6/11, 나경 11/25 생일, 결혼기념일 1/19)은 `calendar.urijib`에 매년 반복 일정으로, 음력 생일(5.21, 2.11)은 양력으로 바꿔 2027~2036년 개별 일정으로 들어 있습니다. 구글 일정은 폰의 구글 캘린더에서 추가하고, 로컬 일정은 달력에서 날짜를 눌러 추가합니다.
 - **decluttering_templates**: `light_slider`, `room_switch_panel`, `room_temp_card`, `room_overview_card` 네 가지가 대시보드 상단에 정의되어 있고, 각 카드는 여기에 `variables`만 바꿔 넣어 재사용합니다.
+
+### 다른 대시보드
+
+- **라디오**(`dashboard-radio`): 위쪽에 "셋톱으로 라디오 켜기"·"셋톱 끄기" 버튼, 아래에 Korea Radio for HA 앱의 웹 플레이어(`http://192.168.219.113:3005/`, iframe)가 있습니다. 집 와이파이에서만 열립니다. 자세한 내용은 [셋톱 라디오](#셋톱-라디오) 참고.
+- **TV 리모컨**(`tv-remote`): U+tv 셋톱(`remote.geosil_u_tv_uhd3`) 리모컨입니다.
+- **Matter 지도**(`dashboard-matter`): HA의 Matter 네트워크 지도 화면(`/config/matter/visualization`)을 그대로 띄웁니다.
 
 ## 엔티티 네이밍 규칙
 
@@ -48,7 +67,7 @@ Lovelace storage 모드로 관리되며, 메인 뷰 하나(`sections`)에 방별
 | 조명 채널 | `_jomyeong_K` | `light.geosil_switch_1_jomyeong_1` |
 | 실링팬·환풍기·선풍기 | `_fanswitch` | `light.anbang_switch_11_fanswitch` |
 | 에어컨 | `_eeswitch` | `light.junhobang_switch_10_eeswitch` |
-| 전체(일괄) 채널 | `_allswitch` | (현재 사용하는 채널 없음) |
+| 화장실 "전체" 버튼 | `_allswitch` | `light.geosilhwajangsil_switch_5_allswitch` |
 | 외출 버튼 | `_exit` | `switch.1ceungbogdo_switch_3_exit` |
 | 취침 버튼 (zzz) | `_sleep` | `light.2ceungbogdo_switch_13_sleep` |
 | 안 쓰는 채널 (대시보드 버튼 이름 "비움") | `_none` | `light.setagsil_switch_18_none` |
@@ -94,7 +113,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 - 조명은 `switch.gongbubang_switch_6_jomyeong_1`(메인등), `_2`(보조등)입니다.
 - 팬 속도는 칸 수 × 1단계(6단 기준 약 16.7%), 에어컨 온도는 칸 수 × 1°C씩 바뀝니다. 에어컨이 꺼져 있으면 돌려도 온도는 안 바뀝니다.
-- 공부방 실링팬은 RF 리모컨으로 속도를 조절할 예정이라, RF 코드가 준비되면 그룹 2를 다시 연결합니다.
+- 그룹 2는 `fan.gongbubang_silringpaen`(공부방 실링팬)을 조절합니다. 서재 SOVE 실링팬(`fan.seojae_silringpaen`)은 Sonoff RF 브리지(`tasmota_F580DF`)로 제어하려고 리모컨 코드를 `configuration.yaml`에 적어 두었지만, 지금 브리지(R2 V2.2, 기본 RF 펌웨어)로는 리모컨 신호를 재생하지 못해 아직 동작하지 않습니다.
 - **한계:** HA Matter 연동에 `multi_press_ongoing`이 없어서 휠을 다 돌리고 멈춘 뒤에 이벤트가 한 번에 들어옵니다. 더블클릭은 클릭과 구분이 안 될 때가 있어 쓰지 않고, 길게 누르기는 `long_press`에만 반응합니다.
 
 ## 수면·외출 버튼 (대시보드 맨 위 줄)
@@ -114,7 +133,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 | 외출 | 끔 | 끔 | 끔 | 끔 | 그대로 | 그대로 | 끔 |
 
 - 대상은 `floor_entities('1ceung' / '2ceung')`로 층별 `light.*`를 모은 뒤 접미어로 걸러냅니다. 방이나 스위치가 늘어나도 층과 영역만 맞게 지정하면 자동으로 포함됩니다.
-- **`_allswitch`, `_exit`, `_sleep`는 수면·외출 모두에서 끄지 않습니다.** `_allswitch`는 스위치 전체 채널(환풍기 포함)을 묶은 채널이고, `_exit`·`_sleep`는 벽 스위치의 "외출"·"zzz" 버튼이라 끄면 의도하지 않은 동작이 생깁니다(아래 [벽 스위치 외출 버튼](#벽-스위치-외출-버튼) 참고). 안 쓰는 채널(`_none`)은 따로 제외하지 않아 조명과 함께 꺼집니다.
+- **`_allswitch`, `_exit`, `_sleep`는 수면·외출 모두에서 끄지 않습니다.** `_allswitch`는 화장실 스위치의 "전체" 버튼이고(아래 [화장실 전체 버튼](#화장실-전체-버튼) 참고), `_exit`·`_sleep`는 벽 스위치의 "외출"·"zzz" 버튼이라 끄면 의도하지 않은 동작이 생깁니다(아래 [벽 스위치 외출 버튼](#벽-스위치-외출-버튼) 참고). 안 쓰는 채널(`_none`)은 따로 제외하지 않아 조명과 함께 꺼집니다.
 - **난방은 외출에서만 끕니다.** 층별 `climate.*_nanbang`에 `climate.turn_off`를 보내고, 실패해도 나머지 동작은 계속합니다(`continue_on_error`). 수면에서는 건드리지 않습니다.
   - 우리엘 URC02의 "외출" 모드는 SmartThings/HA로 전달되지 않습니다. 그래서 우리엘 앱에서 외출로 둔 방도 HA에서 끄면 외출 대신 꺼짐(off)이 됩니다. 외출 모드(동파 방지 온도 유지)가 필요하면 우리엘 앱에서 설정합니다.
 - 전체 외출(`away_mode_all`)은 1층을 끈 뒤 `script.away_mode_2f`를 불러 2층을 끕니다.
@@ -142,15 +161,44 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 - 외출 버튼과 같은 방식입니다. 직접 눌러 끄면 취침이 실행되고, 5초 뒤 자동화가 버튼을 다시 켜서 대기시킵니다. 스크립트나 자동화가 끈 경우에는 실행하지 않습니다.
 
+### 화장실 전체 버튼
+
+화장실 세 곳 스위치의 마지막 버튼("전체")을 누르면 그 화장실의 1·2·3번 버튼(메인등·간접등·환풍기)을 모두 끕니다. 자동화는 `automation.hwajangsil_jeonce_beoteun_yeondong` 하나가 세 버튼을 함께 맡습니다(`mode: parallel`).
+
+| 화장실 | 전체 버튼 |
+|---|---|
+| 거실화장실 | `light.geosilhwajangsil_switch_5_allswitch` |
+| 안방화장실 | `light.anbanghwajangsil_switch_4_allswitch` |
+| 복층화장실 | `light.bogceunghwajangsil_switch_12_allswitch` |
+
+- 외출·취침 버튼과 같은 방식입니다. 버튼은 늘 켜진 채로 대기하고, 직접 눌러 끄면(`context.parent_id`가 비어 있을 때) 세 채널을 끈 뒤 5초 뒤 다시 켜집니다.
+- 끌 대상은 버튼 엔티티 이름에서 `_allswitch`를 떼고 `_jomyeong_1`·`_jomyeong_2`·`_fanswitch`를 붙여 만듭니다. 그래서 세 화장실 스위치 채널 이름이 이 규칙을 지켜야 합니다.
+
 ## 자동 조명 (문·움직임 센서)
 
 문이 열리거나 움직임이 감지될 때, 그 방의 조명이 모두 꺼져 있으면 조명을 켭니다.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;방&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 자동화 | 켜는 등 | 시간 제한 | 자동 끄기 |
-|---|---|---|---|---|
-| 거실화장실 | `automation.geosilhwajangsil_jadong_jomyeong_kyeogi` | 메인등 | 없음 | 없음 |
-| 복층화장실 | `automation.bogceunghwajangsil_jaesil_jomyeong` | 22:00~06:00 간접등, 그 외 메인등 | 없음 | 재실 센서 둘 다 10초간 꺼지면 끔 |
-| 공부방 | `automation.gongbubang_jadong_jomyeong_kyeogi` | 메인등(`switch.gongbubang_switch_6_jomyeong_1`) | 없음 | 없음 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8288;방&#8288;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 자동화 | 켜는 등 | 자동 끄기 |
+|---|---|---|---|
+| 복층화장실 | `automation.bogceunghwajangsil_jaesil_jomyeong` | 22:00~06:00 간접등, 그 외 메인등 | 재실 센서 둘 다 10초간 꺼지면 끔 |
+| 공부방 | `automation.gongbubang_jadong_jomyeong_kyeogi` | 메인등 | 꺼 둠 (아래 참고) |
+| cafe | `automation.cafe_jadong_jomyeong_kyeogi` | 좌측등+우측등 | 꺼 둠 (아래 참고) |
+| 복층창고 | `automation.bogceungcanggo_jadong_jomyeong_kyeogi` | 창고등 | 없음 |
+
+- 공부방·cafe는 재실이 없으면 조명을 끄는 자동화(`automation.gongbubang_jaesil_eobseumyeon_jomyeong_ggeugi`, `automation.cafe_jaesil_eobseumyeon_jomyeong_ggeugi`)가 있지만 **지금은 꺼 두었습니다.** mmWave 센서가 빈 방에서도 감지로 바뀌는 문제가 있어서, 감도를 19→12로 낮추고 지켜보는 중입니다. 켜면 mmWave와 PIR가 모두 1분 이상 감지 없음일 때(센서 유지 시간 5분이라 마지막 움직임 후 약 6분) 조명을 끕니다.
+- 공부방 창문 센서(`binary_sensor.gongbubang_window_sensor_1_cangmun`)는 원래 거실화장실 문 센서였습니다. 그래서 거실화장실 자동 조명은 없어졌습니다.
+
+## 셋톱 라디오
+
+Korea Radio for HA 앱(포트 3005)으로 라디오를 듣습니다. 갤럭시 패드 등에서 라디오 대시보드를 열고 플레이어의 출력 기기를 "이 웹 브라우저"로 두면 그 기기에서 바로 나오고, 셋톱(U+ STB)으로도 보낼 수 있습니다.
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `script.settop_radio_play` (셋톱 라디오 켜기) | 셋톱 전원(`remote.geosil_u_tv_uhd3`)을 켜고, 캐스트(`media_player.u_tv_uhd3`)가 준비되면(최대 40초 + 3초) 방송을 재생. 기본 방송은 MBC FM4U(`station: mbc_fm4u`) |
+| `script.settop_radio_stop` (셋톱 라디오 끄기) | 재생을 멈추고 셋톱 전원을 끔 |
+
+- 다른 방송을 셋톱으로 들으려면: 셋톱을 켜고(버튼 또는 리모컨) → 플레이어의 출력 기기를 U+ STB로 → 방송 선택. 방송을 누르는 순간 재생되므로 출력 기기를 먼저 고릅니다.
+- 셋톱이 꺼져 있으면 캐스트 대상이 없어서 플레이어만으로는 재생되지 않습니다.
 
 ## 알아두어야 할 함정
 
