@@ -785,8 +785,8 @@
   mode: queued
 - id: '1795933318317'
   alias: 계단 스위치 2층복도 버튼 → 2층복도 복도등 연동
-  description: 계단 스위치(Switch 19) 1번째 버튼(2층복도)을 켜고 끄면 2층복도 스위치(Switch 13) 복도등도 같이 켜고
-    끈다.
+  description: 계단 스위치(Switch 19) 1번째 버튼(2층복도)을 켜고 끄면 Switch 13(복층창고 영역으로 이동, 2026-12-24)
+    복도등도 같이 켜고 끈다.
   triggers:
   - trigger: state
     entity_id: light.1ceungbogdo_switch_19_jomyeong_1
@@ -807,14 +807,14 @@
       sequence:
       - action: light.turn_on
         target:
-          entity_id: light.2ceungbogdo_switch_13_jomyeong_3
+          entity_id: light.bogceungcanggo_switch_13_jomyeong_3
     - conditions:
       - condition: trigger
         id: 'off'
       sequence:
       - action: light.turn_off
         target:
-          entity_id: light.2ceungbogdo_switch_13_jomyeong_3
+          entity_id: light.bogceungcanggo_switch_13_jomyeong_3
   mode: queued
 - id: '1795938027562'
   alias: 안방 버튼 리모컨
@@ -956,28 +956,33 @@
 - id: '1796125012152'
   alias: 복층화장실 재실 조명
   description: '들어올 때(문 열림 또는 PIR 감지) 조명이 꺼져 있으면 켬: 22:00~06:00은 간접등, 그 외 메인등. PIR·mmWave
-    모두 10초간 재실 없음이면 메인등·간접등 끔. (실험용, 다른 화장실로 확장 예정)'
+    모두 10초간 재실 없음이면 메인등·간접등 끔. (실험용, 다른 화장실로 확장 예정) 센서가 연결 끊김/알 수 없음에서 돌아온 경우(HA 재시작
+    등)는 무시하도록 off↔on 실제 변화만 트리거.'
   triggers:
   - trigger: state
     entity_id: binary_sensor.bogceunghwajangsil_door
     to: 'on'
     id: enter
+    from: 'off'
   - trigger: state
     entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
     to: 'on'
     id: enter
+    from: 'off'
   - trigger: state
     entity_id: binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
     to: 'off'
     for:
       seconds: 10
     id: leave
+    from: 'on'
   - trigger: state
     entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
     to: 'off'
     for:
       seconds: 10
     id: leave
+    from: 'on'
   actions:
   - choose:
     - conditions:
@@ -1016,41 +1021,10 @@
           - light.bogceunghwajangsil_switch_12_jomyeong_1
           - light.bogceunghwajangsil_switch_12_jomyeong_2
   mode: queued
-- id: '1796125012338'
-  alias: 복층화장실 퇴실 후 환풍기
-  description: PIR·mmWave 모두 10초간 재실 없음이 되면 환풍기를 켜고 3분 후 끔. 다시 들어왔다 나가면 3분을 처음부터 다시
-    셈. (습도 기준은 샤워 후 습도 기록 보고 나중에 적용)
-  triggers:
-  - trigger: state
-    entity_id: binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
-    to: 'off'
-    for:
-      seconds: 10
-  - trigger: state
-    entity_id: binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
-    to: 'off'
-    for:
-      seconds: 10
-  conditions:
-  - condition: state
-    entity_id:
-    - binary_sensor.bogceunghwajangsil_zb_pir_sensor_occupancy
-    - binary_sensor.bogceunghwajangsil_zb_mwave_sensor_presence
-    state: 'off'
-  actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.bogceunghwajangsil_switch_12_fanswitch
-  - delay:
-      minutes: 3
-  - action: light.turn_off
-    target:
-      entity_id: light.bogceunghwajangsil_switch_12_fanswitch
-  mode: restart
 - id: '1796210465223'
   alias: cafe 자동 조명
   description: '켜기 전용: 문 열림 또는 움직임 감지 시 좌측등·우측등이 모두 꺼져 있으면 둘 다 켬(창문 없는 방이라 조도 조건 없음).
-    자동 끄기는 안에서 가만히 있을 때 꺼지는 문제로 제거(2026-12-02).'
+    끄기는 mmWave 재실센서 기반 automation.cafe_jaesil_eobseumyeon_jomyeong_ggeugi가 담당(2026-12-22).'
   triggers:
   - trigger: state
     entity_id: binary_sensor.cafe_door_sensor_2_mun
@@ -1072,30 +1046,6 @@
       entity_id:
       - light.cafe_switch_17_jomyeong_1
       - light.cafe_switch_17_jomyeong_2
-  mode: single
-  max_exceeded: silent
-- id: '1796212560081'
-  alias: 거실화장실 자동 조명 켜기
-  description: 문 열림 또는 움직임 감지 시 메인등·간접등이 모두 꺼져 있으면 메인등을 켬. 켜기 전용(자동 끄기 없음).
-  triggers:
-  - trigger: state
-    entity_id: binary_sensor.geosilhwajangsil_door_sensor_4_mun
-    from: 'off'
-    to: 'on'
-  - trigger: state
-    entity_id: binary_sensor.geosilhwajangsil_motion_sensor_4_jaesilgamji
-    from: 'off'
-    to: 'on'
-  conditions:
-  - condition: state
-    entity_id:
-    - light.geosilhwajangsil_switch_5_jomyeong_1
-    - light.geosilhwajangsil_switch_5_jomyeong_2
-    state: 'off'
-  actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.geosilhwajangsil_switch_5_jomyeong_1
   mode: single
   max_exceeded: silent
 - id: aloe_mulju_gi_allim
@@ -1286,8 +1236,8 @@
   mode: queued
 - id: '1796724776759'
   alias: 식기세척기 완료 알림
-  description: 식기세척기(SmartThings) 장치 상태가 run → stop이 되면 내 폰(sm_s942n)으로 완료 알림. 일시정지(pause)
-    후 취소한 경우는 알리지 않음. 동작 중 취소(run → stop)는 완료와 구분되지 않아 같이 알림.
+  description: 식기세척기(SmartThings Web) 장치 상태가 run → stop이 되면 내 폰(sm_s942n)으로 완료 알림.
+    일시정지(pause) 후 취소한 경우는 알리지 않음. 동작 중 취소(run → stop)는 완료와 구분되지 않아 같이 알림.
   triggers:
   - trigger: state
     entity_id: sensor.jubang_siggiseceoggi_machine_state
@@ -1298,7 +1248,7 @@
   - action: notify.mobile_app_sm_s942n
     data:
       title: "\U0001F37D️ 식기세척기 완료"
-      message: '식기세척이 끝났습니다. (코스: {{ states(''select.jubang_siggiseceoggi_cycle'')
+      message: '식기세척이 끝났습니다. (코스: {{ states(''sensor.jubang_siggiseceoggi_course'')
         }})'
       data:
         tag: dishwasher_done
@@ -1307,20 +1257,20 @@
   mode: single
 - id: '1796771385053'
   alias: 2층복도 취침 버튼 연동
-  description: 2층복도 Switch 13·15의 zzz 버튼(_sleep). 직접 눌러 끄면 '2층 취침'(script.night_mode_2f)
+  description: 복층창고 Switch 13·2층복도 Switch 15의 zzz 버튼(_sleep). 직접 눌러 끄면 '2층 취침'(script.night_mode_2f)
     실행. 켜기에는 기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 취침이 되게 함(스크립트·자동화가 끈 경우는 취침 실행
     안 함). 외출 버튼(_exit) 자동화와 같은 방식.
   triggers:
   - trigger: state
     entity_id:
-    - light.2ceungbogdo_switch_13_sleep
+    - light.bogceungcanggo_switch_13_sleep
     - light.2ceungbogdo_switch_15_sleep
     from: 'on'
     to: 'off'
     id: pressed_off
   - trigger: state
     entity_id:
-    - light.2ceungbogdo_switch_13_sleep
+    - light.bogceungcanggo_switch_13_sleep
     - light.2ceungbogdo_switch_15_sleep
     to: 'off'
     for:
@@ -1353,7 +1303,8 @@
 - id: '1796984857522'
   alias: 공부방 자동 조명 켜기
   description: 문 열림(door_sensor 1) 또는 움직임 감지(motion_sensor 2) 시 메인등·보조등이 모두 꺼져 있으면
-    메인등을 켬. 켜기 전용(자동 끄기 없음). 센서는 2026-12-11 안방화장실에서 옮겨 옴.
+    메인등을 켬. 켜기 전용. 끄기는 automation.gongbubang_jaesil_eobseumyeon_jomyeong_ggeugi(mmWave
+    재실 기반, 2026-12-22)가 담당. 센서는 2026-12-11 안방화장실에서 옮겨 옴.
   triggers:
   - trigger: state
     entity_id: binary_sensor.gongbubang_door_sensor_1_mun
@@ -1375,3 +1326,263 @@
       entity_id: switch.gongbubang_switch_6_jomyeong_1
   mode: single
   max_exceeded: silent
+- id: '1797582427755'
+  alias: 로봇청소기 상태 갱신 (API 절약)
+  description: Roborock 자동 폴링(30초)을 끄고 대신 갱신한다. 청소·복귀 중엔 1분, 그 외(도킹·사용불가)엔 5분마다. 상태
+    변화는 MQTT 푸시로 바로 들어온다.
+  triggers:
+  - trigger: time_pattern
+    minutes: /5
+    id: slow
+    note: 도킹·사용불가일 때는 5분 간격
+  - trigger: time_pattern
+    minutes: /1
+    id: fast
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id: slow
+    - condition: state
+      entity_id: vacuum.jubang_s9_maxv_ultra
+      state:
+      - cleaning
+      - returning
+      - paused
+      - idle
+  actions:
+  - action: homeassistant.update_entity
+    target:
+      entity_id: vacuum.jubang_s9_maxv_ultra
+    continue_on_error: true
+  mode: single
+  max_exceeded: silent
+- id: '1797936937030'
+  alias: cafe 재실 없으면 조명 끄기
+  description: cafe 좌·우 mmWave 재실센서(zb_mwave_sensor2·3)가 둘 다 1분 이상 감지 없음(off, 센서 자체
+    유지 300초라 마지막 움직임 후 약 6분)이고 PIR도 off면 좌측등·우측등을 끔. 조명이 켜진 뒤 5분간 아무도 감지 안 될 때도 끔.
+    재실센서가 unavailable이면 state 조건에서 걸러져 끄지 않음(PIR만으로 끄던 예전 문제 방지). 켜기는 'cafe 자동 조명'이
+    담당. 이미 꺼진/켜진 상태로 시작하면(재시작·자동화 생성 직후) 상태 변화가 없어 놓치므로 5분마다 한 번 더 확인함.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.cafe_zb_mwave_sensor2_presence
+    - binary_sensor.cafe_zb_mwave_sensor3_presence
+    to: 'off'
+    for:
+      minutes: 1
+  - trigger: state
+    entity_id:
+    - light.cafe_switch_17_jomyeong_1
+    - light.cafe_switch_17_jomyeong_2
+    to: 'on'
+    for:
+      minutes: 5
+  - trigger: time_pattern
+    minutes: /5
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.cafe_zb_mwave_sensor2_presence
+    state: 'off'
+    for:
+      minutes: 1
+  - condition: state
+    entity_id: binary_sensor.cafe_zb_mwave_sensor3_presence
+    state: 'off'
+    for:
+      minutes: 1
+  - condition: state
+    entity_id: binary_sensor.cafe_motion_sensor_3_jaesilgamji
+    state: 'off'
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: light.cafe_switch_17_jomyeong_1
+      state: 'on'
+    - condition: state
+      entity_id: light.cafe_switch_17_jomyeong_2
+      state: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.cafe_switch_17_jomyeong_1
+      - light.cafe_switch_17_jomyeong_2
+  mode: single
+  max_exceeded: silent
+- id: '1797937313354'
+  alias: 공부방 재실 없으면 조명 끄기
+  description: 공부방 mmWave 재실센서(zb_mwave_sensor1, 감지 유지 300초)가 1분 이상 off이고 PIR(motion_sensor
+    2)도 1분 이상 off면 메인등·보조등을 끔. 센서 유지 시간 5분 + 1분이라 마지막 움직임 후 약 6분 뒤 꺼짐. 조명이 켜진 뒤 5분간
+    아무 감지 없을 때도 끔. 재실센서가 unavailable이면 state 조건에서 걸러져 끄지 않음. 생성·재시작 직후 상태 변화가 없어 놓치는
+    걸 막으려고 5분마다 한 번 더 확인. 켜기는 '공부방 자동 조명 켜기'가 담당.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.gongbubang_zb_mwave_sensor1_presence
+    - binary_sensor.gongbubang_motion_sensor_2_jaesilgamji
+    to: 'off'
+    for:
+      minutes: 1
+  - trigger: state
+    entity_id:
+    - switch.gongbubang_switch_6_jomyeong_1
+    - switch.gongbubang_switch_6_jomyeong_2
+    to: 'on'
+    for:
+      minutes: 5
+  - trigger: time_pattern
+    minutes: /5
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.gongbubang_zb_mwave_sensor1_presence
+    state: 'off'
+    for:
+      minutes: 1
+  - condition: state
+    entity_id: binary_sensor.gongbubang_motion_sensor_2_jaesilgamji
+    state: 'off'
+    for:
+      minutes: 1
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: switch.gongbubang_switch_6_jomyeong_1
+      state: 'on'
+    - condition: state
+      entity_id: switch.gongbubang_switch_6_jomyeong_2
+      state: 'on'
+  actions:
+  - action: switch.turn_off
+    target:
+      entity_id:
+      - switch.gongbubang_switch_6_jomyeong_1
+      - switch.gongbubang_switch_6_jomyeong_2
+  mode: single
+  max_exceeded: silent
+- id: '1798106484867'
+  alias: 2층 발코니 스위치 복도등 버튼 ↔ 복도등 연동
+  description: 2층 발코니 스위치(Switch 15) 2번째 버튼(none_1, 부하 없음)과 복도등(Switch 13 조명 3, 복층창고
+    영역)을 양방향으로 맞춤. 버튼을 누르면 복도등이 따라가고, 복도등이 다른 곳(창고 스위치·계단 스위치·대시보드)에서 바뀌면 버튼 LED도
+    맞춰서 다음 누름이 반대 동작이 되게 함. 이미 같은 상태면 아무 변화가 없어 루프 안 생김.
+  triggers:
+  - trigger: state
+    entity_id: light.2ceungbogdo_switch_15_none_1
+    from: 'off'
+    to: 'on'
+    id: btn_on
+  - trigger: state
+    entity_id: light.2ceungbogdo_switch_15_none_1
+    from: 'on'
+    to: 'off'
+    id: btn_off
+  - trigger: state
+    entity_id: light.bogceungcanggo_switch_13_jomyeong_3
+    from: 'off'
+    to: 'on'
+    id: lamp_on
+  - trigger: state
+    entity_id: light.bogceungcanggo_switch_13_jomyeong_3
+    from: 'on'
+    to: 'off'
+    id: lamp_off
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: btn_on
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.bogceungcanggo_switch_13_jomyeong_3
+    - conditions:
+      - condition: trigger
+        id: btn_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.bogceungcanggo_switch_13_jomyeong_3
+    - conditions:
+      - condition: trigger
+        id: lamp_on
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.2ceungbogdo_switch_15_none_1
+    - conditions:
+      - condition: trigger
+        id: lamp_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.2ceungbogdo_switch_15_none_1
+  mode: queued
+- id: '1798107100412'
+  alias: 복층창고 자동 조명 켜기
+  description: 복층창고 motion_sensor 4(PIR)가 감지하면 창고등(Switch 13 조명 2)을 켬. 켜기 전용(자동 끄기
+    없음).
+  triggers:
+  - trigger: occupancy.detected
+    target:
+      entity_id: binary_sensor.bogceungcanggo_motion_sensor_4_jaesilgamji
+  conditions:
+  - condition: state
+    entity_id: light.bogceungcanggo_switch_13_jomyeong_2
+    state: 'off'
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.bogceungcanggo_switch_13_jomyeong_2
+  mode: single
+  max_exceeded: silent
+- id: '1798174633710'
+  alias: 화장실 전체 버튼 연동
+  description: 거실·안방·복층 화장실 스위치 마지막 버튼 '전체'(_allswitch). 직접 눌러 끄면 그 화장실의 메인등·간접등·환풍기를
+    끔. 켜기에는 기능 없음. 꺼지고 5초 뒤 자동으로 다시 켜서 항상 한 번 누르면 전체 끄기가 되게 함(스크립트·자동화가 끈 경우는 동작 안
+    함). zzz 버튼(_sleep) 자동화와 같은 방식.
+  triggers:
+  - trigger: state
+    entity_id:
+    - light.geosilhwajangsil_switch_5_allswitch
+    - light.anbanghwajangsil_switch_4_allswitch
+    - light.bogceunghwajangsil_switch_12_allswitch
+    from: 'on'
+    to: 'off'
+    id: pressed_off
+  - trigger: state
+    entity_id:
+    - light.geosilhwajangsil_switch_5_allswitch
+    - light.anbanghwajangsil_switch_4_allswitch
+    - light.bogceunghwajangsil_switch_12_allswitch
+    to: 'off'
+    for:
+      seconds: 5
+    id: rearm
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: pressed_off
+      - condition: template
+        value_template: '{{ trigger.to_state.context.parent_id is none }}'
+        alias: 직접 누른 경우만 (스크립트·자동화가 끈 경우 제외)
+      sequence:
+      - variables:
+          base: '{{ trigger.entity_id | replace(''_allswitch'', '''') }}'
+      - action: light.turn_off
+        alias: 그 화장실 메인등·간접등·환풍기 끄기
+        target:
+          entity_id: '{{ [base ~ ''_jomyeong_1'', base ~ ''_jomyeong_2'', base ~ ''_fanswitch'']
+            }}'
+    - conditions:
+      - condition: trigger
+        id: rearm
+      sequence:
+      - action: light.turn_on
+        alias: 눌린 전체 버튼 다시 켜기(대기 상태)
+        target:
+          entity_id: '{{ trigger.entity_id }}'
+  mode: parallel
+  max: 10

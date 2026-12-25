@@ -104,16 +104,49 @@ robot_cheongso_seontaeg_bang:
   alias: 로봇청소기 선택한 방 청소
   description: '청소기 팝업 구역 탭에서 켜 둔 방(input_boolean.ceongso_*)만 로보락 segment 청소. ''전체''가
     켜져 있으면 전체 청소. 아무것도 선택 안 했으면 아무 동작 안 함. 보낸 뒤 선택 해제. 방 번호: 1 안방, 3 거실, 4 주방, 7 준호방(추정,
-    시험 중), 8 복도, 9 옷방, 11 나경방.'
+    시험 중), 8 복도, 9 옷방, 11 나경방. ''2층''이 켜져 있으면 지도를 2층으로 바꾸고 2층 전체 청소(다른 선택은 무시). 1층
+    청소는 지도가 2층이면 1층으로 되돌린 뒤 시작.'
   icon: mdi:robot-vacuum
   mode: single
   sequence:
   - choose:
     - conditions:
       - condition: state
+        entity_id: input_boolean.ceongso_2ceung
+        state: 'on'
+      sequence:
+      - if:
+        - condition: state
+          entity_id: select.jubang_s9_maxv_ultra_selected_map
+          state: 1층
+        then:
+        - action: select.select_option
+          target:
+            entity_id: select.jubang_s9_maxv_ultra_selected_map
+          data:
+            option: 2층
+        - delay:
+            seconds: 5
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.jubang_s9_maxv_ultra
+    - conditions:
+      - condition: state
         entity_id: input_boolean.ceongso_jeonce
         state: 'on'
       sequence:
+      - if:
+        - condition: state
+          entity_id: select.jubang_s9_maxv_ultra_selected_map
+          state: 2층
+        then:
+        - action: select.select_option
+          target:
+            entity_id: select.jubang_s9_maxv_ultra_selected_map
+          data:
+            option: 1층
+        - delay:
+            seconds: 5
       - action: vacuum.start
         target:
           entity_id: vacuum.jubang_s9_maxv_ultra
@@ -121,6 +154,18 @@ robot_cheongso_seontaeg_bang:
       - condition: template
         value_template: '{{ segments | length > 0 }}'
       sequence:
+      - if:
+        - condition: state
+          entity_id: select.jubang_s9_maxv_ultra_selected_map
+          state: 2층
+        then:
+        - action: select.select_option
+          target:
+            entity_id: select.jubang_s9_maxv_ultra_selected_map
+          data:
+            option: 1층
+        - delay:
+            seconds: 5
       - action: vacuum.send_command
         data:
           command: app_segment_clean
@@ -140,6 +185,7 @@ robot_cheongso_seontaeg_bang:
       - input_boolean.ceongso_nagyeongbang
       - input_boolean.ceongso_osbang
       - input_boolean.ceongso_junhobang
+      - input_boolean.ceongso_2ceung
   variables:
     room_map:
       input_boolean.ceongso_anbang: 1
@@ -212,3 +258,90 @@ away_mode_all:
         | list }}'
   - alias: 2층 외출
     action: script.away_mode_2f
+robot_dock_ppajyeonaogi:
+  alias: 로봇청소기 도크에서 빠져나오기
+  description: '2층으로 옮기기 전에 도크에서 약 40cm 앞으로 빼냄 (원격 조종 app_rc_* 명령). 2026-12-13 실측:
+    0.2m/s × 1.5초 → 44cm 이동, 충전 해제·대기 상태.'
+  icon: mdi:robot-vacuum-alert
+  mode: single
+  sequence:
+  - action: vacuum.send_command
+    target:
+      entity_id: vacuum.jubang_s9_maxv_ultra
+    data:
+      command: app_rc_start
+  - delay:
+      seconds: 3
+  - action: vacuum.send_command
+    target:
+      entity_id: vacuum.jubang_s9_maxv_ultra
+    data:
+      command: app_rc_move
+      params:
+      - omega: 0
+        velocity: 0.2
+        seqnum: 1
+        duration: 1500
+  - delay:
+      seconds: 2
+  - action: vacuum.send_command
+    target:
+      entity_id: vacuum.jubang_s9_maxv_ultra
+    data:
+      command: app_rc_end
+robot_geolle_ppalgi:
+  alias: 로봇청소기 걸레 빨기
+  description: '도크에서 걸레 세척 시작 (app_start_wash). 도킹 상태에서만 동작. 2026-12-13 실측: 상태가 washing_the_mop으로
+    바뀜.'
+  icon: mdi:washing-machine
+  mode: single
+  sequence:
+  - action: vacuum.send_command
+    target:
+      entity_id: vacuum.jubang_s9_maxv_ultra
+    data:
+      command: app_start_wash
+settop_radio_play:
+  alias: 셋톱 라디오 켜기
+  description: 셋톱 전원을 켜고 캐스트가 준비되면 Korea Radio 방송을 셋톱으로 재생
+  icon: mdi:radio
+  mode: restart
+  fields:
+    station:
+      name: 방송 키
+      description: 'Korea Radio 방송 키 (예: mbc_fm4u)'
+      default: mbc_fm4u
+      selector:
+        text: {}
+  sequence:
+  - variables:
+      station_key: '{{ station | default(''mbc_fm4u'') }}'
+  - action: remote.turn_on
+    target:
+      entity_id: remote.geosil_u_tv_uhd3
+  - wait_template: '{{ states(''media_player.u_tv_uhd3'') not in [''off'', ''unavailable'',
+      ''unknown''] }}'
+    timeout: 00:00:40
+    continue_on_timeout: true
+  - delay:
+      seconds: 3
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.u_tv_uhd3
+    data:
+      media_content_id: http://192.168.219.113:3005/radio?token=homeassistant&keys={{
+        station_key }}&atype=1
+      media_content_type: music
+settop_radio_stop:
+  alias: 셋톱 라디오 끄기
+  description: 셋톱 라디오 재생을 멈추고 셋톱 전원 끄기
+  icon: mdi:radio-off
+  mode: single
+  sequence:
+  - action: media_player.media_stop
+    target:
+      entity_id: media_player.u_tv_uhd3
+    continue_on_error: true
+  - action: remote.turn_off
+    target:
+      entity_id: remote.geosil_u_tv_uhd3
