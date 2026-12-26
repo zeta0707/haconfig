@@ -113,7 +113,7 @@ Matter/Thread로 연결된 BILRESA 듀얼 버튼 4개가 거실·안방·준호�
 
 - 조명은 `switch.gongbubang_switch_6_jomyeong_1`(메인등), `_2`(보조등)입니다.
 - 팬 속도는 칸 수 × 1단계(6단 기준 약 16.7%), 에어컨 온도는 칸 수 × 1°C씩 바뀝니다. 에어컨이 꺼져 있으면 돌려도 온도는 안 바뀝니다.
-- 그룹 2는 `fan.gongbubang_silringpaen`(공부방 실링팬)을 조절합니다. 서재 SOVE 실링팬(`fan.seojae_silringpaen`)은 Sonoff RF 브리지(`tasmota_F580DF`)로 제어하려고 리모컨 코드를 `configuration.yaml`에 적어 두었지만, 지금 브리지(R2 V2.2, 기본 RF 펌웨어)로는 리모컨 신호를 재생하지 못해 아직 동작하지 않습니다.
+- 그룹 2는 `fan.gongbubang_silringpaen`(공부방 실링팬)을 조절합니다.
 - **한계:** HA Matter 연동에 `multi_press_ongoing`이 없어서 휠을 다 돌리고 멈춘 뒤에 이벤트가 한 번에 들어옵니다. 더블클릭은 클릭과 구분이 안 될 때가 있어 쓰지 않고, 길게 누르기는 `long_press`에만 반응합니다.
 
 ## 수면·외출 버튼 (대시보드 맨 위 줄)

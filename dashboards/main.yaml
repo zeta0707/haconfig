@@ -1258,6 +1258,7 @@ views:
                   action: navigate
                   navigation_path: '#calendar'
                   haptic: medium
+                triggers_update: all
               - type: custom:button-card
                 tap_action:
                   action: navigate
@@ -12802,30 +12803,6 @@ views:
                         mushroom-shape-icon {
                           --icon-color: {{ '#4CAF50' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
                           --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.gongbubang_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
-                        }
-                  - type: custom:mushroom-fan-card
-                    entity: fan.seojae_silringpaen
-                    icon: mdi:remote
-                    name: 공부방 실링팬 (RF 실험)
-                    show_percentage_control: true
-                    show_oscillate_control: false
-                    show_direction_control: true
-                    fill_container: false
-                    grid_options:
-                      columns: 6
-                      rows: 2
-                    card_mod:
-                      style: |
-                        ha-card {
-                          background-color: var(--gray100);
-                          box-shadow: 8px 8px 16px var(--gray300), -8px -8px 16px #ffffff;
-                          border: 1px solid rgba(255,255,255,0.1);
-                          border-radius: 16px;
-                          padding: 12px;
-                        }
-                        mushroom-shape-icon {
-                          --icon-color: {{ '#4CAF50' if is_state('fan.seojae_silringpaen', 'on') else 'rgb(var(--rgb-disabled))' }} !important;
-                          --shape-color: {{ 'rgba(76,175,80,0.2)' if is_state('fan.seojae_silringpaen', 'on') else 'rgba(var(--rgb-disabled),0.2)' }} !important;
                         }
           - type: custom:bubble-card
             card_type: pop-up

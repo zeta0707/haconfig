@@ -21,10 +21,6 @@ input_boolean:
     name: "가상 실링팬 전원"
   anbang_ceiling_fan_state:
     name: "안방 실링팬 전원"
-  studyroom_sove_fan_state:
-    name: "서재 SOVE 실링팬 전원"
-  studyroom_sove_fan_reverse:
-    name: "서재 SOVE 실링팬 역방향"
   nakyungroom_ceiling_fan_state:
     name: "나경방 실링팬 전원"
   studyroom_ceiling_fan_state:
@@ -63,13 +59,6 @@ input_number:
     min: 0
     max: 100
     step: 1
-
-  studyroom_sove_fan_speed:
-    name: "서재 SOVE 실링팬 속도"
-    min: 0
-    max: 100
-    step: 1
-    initial: 0
 
   junhobang_ceiling_fan_speed:
     name: "가상 준호방 실링팬 속도"
@@ -123,119 +112,6 @@ template:
           - action: input_boolean.turn_off
             target:
               entity_id: input_boolean.bogceunghwajangsil_hwanpunggi_switch
-      - name: "서재 실링팬"
-        unique_id: studyroom_sove_fan
-        state: "{{ states('input_boolean.studyroom_sove_fan_state') }}"
-        percentage: >
-          {{ states('input_number.studyroom_sove_fan_speed') | int(0)
-             if is_state('input_boolean.studyroom_sove_fan_state', 'on') else 0 }}
-        speed_count: 6
-        direction: >
-          {{ 'reverse' if is_state('input_boolean.studyroom_sove_fan_reverse', 'on') else 'forward' }}
-        # SOVE 리모컨 RF (Sonoff RF Bridge tasmota_F580DF, Portisch)
-        #   RfRaw AA A5 <sync 3D60> <low 01E4> <high 0594> <24bit code> 55
-        #   전원(토글) 30580C / 1단 305808 / 2단 305809 / 3단 30580E
-        #   4단 305805 / 5단 305807 / 6단 305806
-        #   방향(토글) 30580B
-        # 전원은 토글이라 HA 상태가 꺼짐일 때만 켜기, 켜짐일 때만 끄기 신호를 보냄
-
-        turn_on:
-          - if:
-              - condition: state
-                entity_id: input_boolean.studyroom_sove_fan_state
-                state: "off"
-            then:
-              - action: mqtt.publish
-                data:
-                  topic: "cmnd/tasmota_F580DF/Backlog"
-                  payload: "RfRaw AAA53D6001E4059430580C55; RfRaw 0"
-          - action: input_boolean.turn_on
-            target:
-              entity_id: input_boolean.studyroom_sove_fan_state
-
-        turn_off:
-          - if:
-              - condition: state
-                entity_id: input_boolean.studyroom_sove_fan_state
-                state: "on"
-            then:
-              - action: mqtt.publish
-                data:
-                  topic: "cmnd/tasmota_F580DF/Backlog"
-                  payload: "RfRaw AAA53D6001E4059430580C55; RfRaw 0"
-          - action: input_boolean.turn_off
-            target:
-              entity_id: input_boolean.studyroom_sove_fan_state
-          - action: input_number.set_value
-            target:
-              entity_id: input_number.studyroom_sove_fan_speed
-            data:
-              value: 0
-
-        # 방향 버튼도 토글이라 HA에 기억된 방향과 다를 때만 신호를 보냄
-        set_direction:
-          - if: >
-              {{ (direction == 'reverse')
-                 != is_state('input_boolean.studyroom_sove_fan_reverse', 'on') }}
-            then:
-              - action: mqtt.publish
-                data:
-                  topic: "cmnd/tasmota_F580DF/Backlog"
-                  payload: "RfRaw AAA53D6001E4059430580B55; RfRaw 0"
-              - action: "input_boolean.turn_{{ 'on' if direction == 'reverse' else 'off' }}"
-                target:
-                  entity_id: input_boolean.studyroom_sove_fan_reverse
-
-        set_percentage:
-          - if: "{{ percentage | int(0) == 0 }}"
-            then:
-              - if:
-                  - condition: state
-                    entity_id: input_boolean.studyroom_sove_fan_state
-                    state: "on"
-                then:
-                  - action: mqtt.publish
-                    data:
-                      topic: "cmnd/tasmota_F580DF/Backlog"
-                      payload: "RfRaw AAA53D6001E4059430580C55; RfRaw 0"
-              - action: input_boolean.turn_off
-                target:
-                  entity_id: input_boolean.studyroom_sove_fan_state
-              - action: input_number.set_value
-                target:
-                  entity_id: input_number.studyroom_sove_fan_speed
-                data:
-                  value: 0
-            else:
-              # 꺼져 있으면 먼저 전원을 켠 뒤 단수 신호를 보냄
-              - if:
-                  - condition: state
-                    entity_id: input_boolean.studyroom_sove_fan_state
-                    state: "off"
-                then:
-                  - action: mqtt.publish
-                    data:
-                      topic: "cmnd/tasmota_F580DF/Backlog"
-                      payload: "RfRaw AAA53D6001E4059430580C55; RfRaw 0"
-                  - delay: "00:00:01"
-              - variables:
-                  step: >
-                    {{ [[ (percentage | float(0) * 6 / 100) | round(0) | int, 1] | max, 6] | min }}
-                  code: >
-                    {{ ['305808', '305809', '30580E', '305805', '305807', '305806'][step - 1] }}
-              - action: mqtt.publish
-                data:
-                  topic: "cmnd/tasmota_F580DF/Backlog"
-                  payload: "RfRaw AAA53D6001E40594{{ code }}55; RfRaw 0"
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: input_boolean.studyroom_sove_fan_state
-              - action: input_number.set_value
-                target:
-                  entity_id: input_number.studyroom_sove_fan_speed
-                data:
-                  value: "{{ percentage }}"
-
       - name: "거실 실링팬"
         state: "{{ states('input_boolean.geosil_ceiling_fan_state') }}"
         percentage: "{{ states('input_number.geosil_ceiling_fan_speed') | int(0) }}"
